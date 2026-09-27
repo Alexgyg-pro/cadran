@@ -1,5 +1,8 @@
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 using Cadran.ViewModels;
 
 namespace Cadran.Behaviors;
@@ -14,6 +17,7 @@ public static class TaskDragDropBehavior
 {
     private const string FormatId = "CadranTaskId";
     private static Point _pointDepart;
+    private static bool _autoriserDrag;
 
     public static readonly DependencyProperty IsDragSourceProperty =
         DependencyProperty.RegisterAttached(
@@ -53,11 +57,34 @@ public static class TaskDragDropBehavior
     private static void Element_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         _pointDepart = e.GetPosition(null);
+
+        // Un clic qui démarre sur un contrôle interactif (édition du titre, case à
+        // cocher, échéance) ne doit pas amorcer un drag : sinon le moindre tremblement
+        // de souris pendant le clic vole le focus au contrôle et empêche l'édition.
+        _autoriserDrag = sender is DependencyObject limite
+            && e.OriginalSource is DependencyObject origine
+            && !EstSurControleInteractif(origine, limite);
+    }
+
+    private static bool EstSurControleInteractif(DependencyObject origine, DependencyObject limite)
+    {
+        var courant = origine;
+        while (courant is not null && !ReferenceEquals(courant, limite))
+        {
+            if (courant is TextBox or CheckBox or DatePicker or ButtonBase)
+            {
+                return true;
+            }
+
+            courant = VisualTreeHelper.GetParent(courant);
+        }
+
+        return false;
     }
 
     private static void Element_PreviewMouseMove(object sender, MouseEventArgs e)
     {
-        if (e.LeftButton != MouseButtonState.Pressed || sender is not FrameworkElement element)
+        if (!_autoriserDrag || e.LeftButton != MouseButtonState.Pressed || sender is not FrameworkElement element)
         {
             return;
         }
