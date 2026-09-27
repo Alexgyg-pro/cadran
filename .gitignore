@@ -1,0 +1,11 @@
+## .NET / Visual Studio
+bin/
+obj/
+*.user
+publish/
+
+## Données locales de l'app (ne pas versionner les données de test)
+cadran-data.json
+
+## Suivi de projet perso — jamais commité
+AIPLAN.md
