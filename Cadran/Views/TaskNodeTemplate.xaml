@@ -8,9 +8,40 @@
     <conv:IndentationToMarginConverter x:Key="IndentConverter"/>
 
     <DataTemplate DataType="{x:Type vm:TaskNodeViewModel}">
+        <DataTemplate.Resources>
+            <!-- Partagé entre le Border et le TextBox du titre : un TextBox affiche par
+                 défaut son propre menu Copier/Coller/Couper, qui masquerait sinon celui-ci. -->
+            <ContextMenu x:Key="MenuContextuelTache">
+                <MenuItem Header="Déplacer vers…">
+                    <MenuItem Header="Urgent + Important"
+                              Command="{Binding DeplacerVersCommand}"
+                              CommandParameter="{x:Static models:Quadrant.UrgentImportant}"/>
+                    <MenuItem Header="Non urgent + Important"
+                              Command="{Binding DeplacerVersCommand}"
+                              CommandParameter="{x:Static models:Quadrant.NonUrgentImportant}"/>
+                    <MenuItem Header="Urgent + Non important"
+                              Command="{Binding DeplacerVersCommand}"
+                              CommandParameter="{x:Static models:Quadrant.UrgentNonImportant}"/>
+                    <MenuItem Header="Non urgent + Non important"
+                              Command="{Binding DeplacerVersCommand}"
+                              CommandParameter="{x:Static models:Quadrant.NonUrgentNonImportant}"/>
+                    <Separator/>
+                    <MenuItem Header="Retirer du classement" Command="{Binding DeplacerVersCommand}"/>
+                </MenuItem>
+                <MenuItem Header="Nouvelle sous-tâche"
+                          Command="{Binding NouvelleSousTacheCommand}"
+                          IsEnabled="{Binding EstRacine}"/>
+                <Separator/>
+                <MenuItem Header="Marquer fait" Command="{Binding MarquerFaitCommand}"/>
+                <MenuItem Header="Repasser à faire" Command="{Binding MarquerAFaireCommand}"/>
+                <MenuItem Header="Supprimer (archiver)" Command="{Binding SupprimerCommand}"/>
+            </ContextMenu>
+        </DataTemplate.Resources>
+
         <Border Padding="4,3"
                 Margin="{Binding NiveauIndentation, Converter={StaticResource IndentConverter}}"
                 Background="Transparent"
+                ContextMenu="{StaticResource MenuContextuelTache}"
                 behaviors:TaskDragDropBehavior.IsDragSource="True">
             <Border.Style>
                 <Style TargetType="Border">
@@ -24,34 +55,6 @@
                     </Style.Triggers>
                 </Style>
             </Border.Style>
-
-            <Border.ContextMenu>
-                <ContextMenu>
-                    <MenuItem Header="Déplacer vers…">
-                        <MenuItem Header="Urgent + Important"
-                                  Command="{Binding DeplacerVersCommand}"
-                                  CommandParameter="{x:Static models:Quadrant.UrgentImportant}"/>
-                        <MenuItem Header="Non urgent + Important"
-                                  Command="{Binding DeplacerVersCommand}"
-                                  CommandParameter="{x:Static models:Quadrant.NonUrgentImportant}"/>
-                        <MenuItem Header="Urgent + Non important"
-                                  Command="{Binding DeplacerVersCommand}"
-                                  CommandParameter="{x:Static models:Quadrant.UrgentNonImportant}"/>
-                        <MenuItem Header="Non urgent + Non important"
-                                  Command="{Binding DeplacerVersCommand}"
-                                  CommandParameter="{x:Static models:Quadrant.NonUrgentNonImportant}"/>
-                        <Separator/>
-                        <MenuItem Header="Retirer du classement" Command="{Binding DeplacerVersCommand}"/>
-                    </MenuItem>
-                    <MenuItem Header="Nouvelle sous-tâche"
-                              Command="{Binding NouvelleSousTacheCommand}"
-                              IsEnabled="{Binding EstRacine}"/>
-                    <Separator/>
-                    <MenuItem Header="Marquer fait" Command="{Binding MarquerFaitCommand}"/>
-                    <MenuItem Header="Repasser à faire" Command="{Binding MarquerAFaireCommand}"/>
-                    <MenuItem Header="Supprimer (archiver)" Command="{Binding SupprimerCommand}"/>
-                </ContextMenu>
-            </Border.ContextMenu>
 
             <StackPanel Orientation="Horizontal">
                 <CheckBox IsChecked="{Binding Coche}" VerticalAlignment="Center" Margin="0,0,6,0">
@@ -68,7 +71,8 @@
 
                 <TextBox Text="{Binding Titre, UpdateSourceTrigger=LostFocus}"
                          BorderThickness="0" Background="Transparent" MinWidth="120"
-                         VerticalAlignment="Center">
+                         VerticalAlignment="Center"
+                         ContextMenu="{StaticResource MenuContextuelTache}">
                     <TextBox.Style>
                         <Style TargetType="TextBox">
                             <Style.Triggers>
