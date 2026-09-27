@@ -1,0 +1,104 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:Cadran.ViewModels"
+                    xmlns:models="clr-namespace:Cadran.Models"
+                    xmlns:behaviors="clr-namespace:Cadran.Behaviors"
+                    xmlns:conv="clr-namespace:Cadran.Converters">
+
+    <conv:IndentationToMarginConverter x:Key="IndentConverter"/>
+
+    <DataTemplate DataType="{x:Type vm:TaskNodeViewModel}">
+        <Border Padding="4,3"
+                Margin="{Binding NiveauIndentation, Converter={StaticResource IndentConverter}}"
+                Background="Transparent"
+                behaviors:TaskDragDropBehavior.IsDragSource="True">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding EstClasse}" Value="True">
+                            <Setter Property="Opacity" Value="0.55"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding EstContexte}" Value="True">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+
+            <Border.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="Déplacer vers…">
+                        <MenuItem Header="Urgent + Important"
+                                  Command="{Binding DeplacerVersCommand}"
+                                  CommandParameter="{x:Static models:Quadrant.UrgentImportant}"/>
+                        <MenuItem Header="Non urgent + Important"
+                                  Command="{Binding DeplacerVersCommand}"
+                                  CommandParameter="{x:Static models:Quadrant.NonUrgentImportant}"/>
+                        <MenuItem Header="Urgent + Non important"
+                                  Command="{Binding DeplacerVersCommand}"
+                                  CommandParameter="{x:Static models:Quadrant.UrgentNonImportant}"/>
+                        <MenuItem Header="Non urgent + Non important"
+                                  Command="{Binding DeplacerVersCommand}"
+                                  CommandParameter="{x:Static models:Quadrant.NonUrgentNonImportant}"/>
+                        <Separator/>
+                        <MenuItem Header="Retirer du classement" Command="{Binding DeplacerVersCommand}"/>
+                    </MenuItem>
+                    <MenuItem Header="Nouvelle sous-tâche"
+                              Command="{Binding NouvelleSousTacheCommand}"
+                              IsEnabled="{Binding EstRacine}"/>
+                    <Separator/>
+                    <MenuItem Header="Marquer fait" Command="{Binding MarquerFaitCommand}"/>
+                    <MenuItem Header="Repasser à faire" Command="{Binding MarquerAFaireCommand}"/>
+                    <MenuItem Header="Supprimer (archiver)" Command="{Binding SupprimerCommand}"/>
+                </ContextMenu>
+            </Border.ContextMenu>
+
+            <StackPanel Orientation="Horizontal">
+                <CheckBox IsChecked="{Binding Coche}" VerticalAlignment="Center" Margin="0,0,6,0">
+                    <CheckBox.Style>
+                        <Style TargetType="CheckBox">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding EstContexte}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </CheckBox.Style>
+                </CheckBox>
+
+                <TextBox Text="{Binding Titre, UpdateSourceTrigger=LostFocus}"
+                         BorderThickness="0" Background="Transparent" MinWidth="120"
+                         VerticalAlignment="Center">
+                    <TextBox.Style>
+                        <Style TargetType="TextBox">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding EstFait}" Value="True">
+                                    <Setter Property="TextDecorations" Value="Strikethrough"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding EstContexte}" Value="True">
+                                    <Setter Property="FontStyle" Value="Italic"/>
+                                    <Setter Property="IsReadOnly" Value="True"/>
+                                    <Setter Property="Foreground" Value="Gray"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBox.Style>
+                </TextBox>
+
+                <DatePicker SelectedDate="{Binding DateEcheance}" Width="112" Margin="8,0,0,0"
+                            VerticalAlignment="Center">
+                    <DatePicker.Style>
+                        <Style TargetType="DatePicker">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding EstContexte}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DatePicker.Style>
+                </DatePicker>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+</ResourceDictionary>

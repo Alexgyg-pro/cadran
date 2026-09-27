@@ -1,0 +1,101 @@
+using System.Windows.Input;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Cadran.Models;
+
+namespace Cadran.ViewModels;
+
+/// <summary>
+/// Représente une ligne affichée (dans la ToDoList ou dans une cellule de quadrant).
+/// EstContexte = ligne d'ancêtre affichée atténuée, non interactive, pour resituer un
+/// nœud dont le parent n'appartient pas à la même section/cellule.
+/// </summary>
+public class TaskNodeViewModel : ObservableObject
+{
+    private readonly MainViewModel _proprietaire;
+
+    public TaskNodeViewModel(TaskNode modele, int niveauIndentation, bool estContexte, MainViewModel proprietaire)
+    {
+        Modele = modele;
+        NiveauIndentation = niveauIndentation;
+        EstContexte = estContexte;
+        _proprietaire = proprietaire;
+
+        MarquerFaitCommand = new RelayCommand(() => _proprietaire.ChangerStatut(Id, Statut.Fait));
+        MarquerAFaireCommand = new RelayCommand(() => _proprietaire.ChangerStatut(Id, Statut.AFaire));
+        DeplacerVersCommand = new RelayCommand<Quadrant?>(q => _proprietaire.Reclassifier(Id, q));
+        NouvelleSousTacheCommand = new RelayCommand(() => _proprietaire.NouvelleSousTache(Id));
+        SupprimerCommand = new RelayCommand(() => _proprietaire.Archiver(Id));
+    }
+
+    public TaskNode Modele { get; }
+
+    public Guid Id => Modele.Id;
+    public int NiveauIndentation { get; }
+    public bool EstContexte { get; }
+    public bool EstRacine => Modele.ParentId is null;
+    public Statut Statut => Modele.Statut;
+    public Quadrant? Quadrant => Modele.Quadrant;
+    public bool EstClasse => Modele.Quadrant is not null;
+    public bool EstFait => Modele.Statut == Statut.Fait;
+
+    /// <summary>Case à cocher de la ligne : reflète et pilote le statut Fait/À faire.</summary>
+    public bool Coche
+    {
+        get => EstFait;
+        set
+        {
+            if (value == EstFait)
+            {
+                return;
+            }
+
+            if (value)
+            {
+                _proprietaire.ChangerStatut(Id, Statut.Fait);
+            }
+            else
+            {
+                _proprietaire.ChangerStatut(Id, Statut.AFaire);
+            }
+
+            OnPropertyChanged();
+        }
+    }
+
+    public string Titre
+    {
+        get => Modele.Titre;
+        set
+        {
+            if (Modele.Titre == value)
+            {
+                return;
+            }
+
+            _proprietaire.Renommer(Id, value);
+            OnPropertyChanged();
+        }
+    }
+
+    public DateTime? DateEcheance
+    {
+        get => Modele.DateEcheance;
+        set
+        {
+            if (Modele.DateEcheance == value)
+            {
+                return;
+            }
+
+            _proprietaire.DefinirEcheance(Id, value);
+            OnPropertyChanged();
+        }
+    }
+
+    public ICommand MarquerFaitCommand { get; }
+    public ICommand MarquerAFaireCommand { get; }
+    public ICommand DeplacerVersCommand { get; }
+    public ICommand NouvelleSousTacheCommand { get; }
+    public ICommand SupprimerCommand { get; }
+}

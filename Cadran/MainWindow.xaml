@@ -1,0 +1,47 @@
+<Window x:Class="Cadran.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:views="clr-namespace:Cadran.Views"
+        mc:Ignorable="d"
+        Title="Cadran" Height="740" Width="1280" MinHeight="520" MinWidth="960">
+
+    <Window.InputBindings>
+        <KeyBinding Modifiers="Ctrl" Key="Z" Command="{Binding AnnulerCommand}"/>
+        <KeyBinding Modifiers="Ctrl" Key="Y" Command="{Binding RetablirCommand}"/>
+    </Window.InputBindings>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="8">
+            <Button Content="Annuler (Ctrl+Z)" Command="{Binding AnnulerCommand}"
+                    IsEnabled="{Binding PeutAnnuler}" Padding="6,3" Margin="0,0,6,0"/>
+            <Button Content="Rétablir (Ctrl+Y)" Command="{Binding RetablirCommand}"
+                    IsEnabled="{Binding PeutRetablir}" Padding="6,3"/>
+        </StackPanel>
+
+        <Grid Grid.Row="1" Margin="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="360"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <views:QuadrantCellView Grid.Row="0" Grid.Column="0" DataContext="{Binding CelluleUrgentImportant}"/>
+            <views:QuadrantCellView Grid.Row="0" Grid.Column="1" DataContext="{Binding CelluleNonUrgentImportant}"/>
+            <views:QuadrantCellView Grid.Row="1" Grid.Column="0" DataContext="{Binding CelluleUrgentNonImportant}"/>
+            <views:QuadrantCellView Grid.Row="1" Grid.Column="1" DataContext="{Binding CelluleNonUrgentNonImportant}"/>
+
+            <views:ToDoListView Grid.Row="0" Grid.RowSpan="2" Grid.Column="2"/>
+        </Grid>
+    </Grid>
+</Window>

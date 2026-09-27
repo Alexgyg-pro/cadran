@@ -1,0 +1,166 @@
+using Cadran.Models;
+
+namespace Cadran.Services;
+
+/// <summary>
+/// Source de vérité en mémoire des tâches et de toutes les règles métier
+/// (profondeur max, cascade de statut, archivage). Ne dépend d'aucune classe WPF.
+/// </summary>
+public class TaskRepository : ITaskRepository
+{
+    private readonly List<TaskNode> _taches = new();
+
+    public IReadOnlyList<TaskNode> Taches => _taches;
+
+    public event Action? Changed;
+
+    public void ChargerDepuis(IEnumerable<TaskNode> taches)
+    {
+        _taches.Clear();
+        _taches.AddRange(taches);
+        // Chargement initial : pas une mutation utilisateur, pas d'événement Changed.
+    }
+
+    public TaskNode AjouterTacheRacine(string titre)
+    {
+        var node = new TaskNode { Titre = titre };
+        _taches.Add(node);
+        Changed?.Invoke();
+        return node;
+    }
+
+    public TaskNode AjouterSousTache(Guid parentId, string titre)
+    {
+        var parent = TrouverOuThrow(parentId);
+        if (parent.ParentId is not null)
+        {
+            throw new InvalidOperationException(
+                "Profondeur maximale atteinte : une sous-tâche ne peut pas avoir de sous-tâche.");
+        }
+
+        var node = new TaskNode { Titre = titre, ParentId = parentId };
+        _taches.Add(node);
+        Changed?.Invoke();
+        return node;
+    }
+
+    public void RenommerTache(Guid id, string titre)
+    {
+        TrouverOuThrow(id).Titre = titre;
+        Changed?.Invoke();
+    }
+
+    public void DefinirEcheance(Guid id, DateTime? echeance)
+    {
+        TrouverOuThrow(id).DateEcheance = echeance;
+        Changed?.Invoke();
+    }
+
+    public void DefinirStatut(Guid id, Statut statut)
+    {
+        if (statut == Statut.Archive)
+        {
+            throw new ArgumentException(
+                "Utiliser ArchiverTache pour archiver une tâche.", nameof(statut));
+        }
+
+        var node = TrouverOuThrow(id);
+        node.Statut = statut;
+
+        if (statut == Statut.Fait)
+        {
+            // Cascade descendante : tous les descendants passent "Fait".
+            foreach (var descendant in ObtenirDescendants(id).ToList())
+            {
+                if (descendant.Statut != Statut.Archive)
+                {
+                    descendant.Statut = Statut.Fait;
+                }
+            }
+        }
+        else
+        {
+            // Cascade ascendante : un nœud "Fait" ne peut jamais avoir d'enfant "À faire".
+            foreach (var ancetre in ObtenirAncetres(node).ToList())
+            {
+                ancetre.Statut = Statut.AFaire;
+            }
+        }
+
+        Changed?.Invoke();
+    }
+
+    public Quadrant? DefinirQuadrant(Guid id, Quadrant? quadrant)
+    {
+        var node = TrouverOuThrow(id);
+        var ancien = node.Quadrant;
+        node.Quadrant = quadrant;
+        Changed?.Invoke();
+        return ancien;
+    }
+
+    public void ArchiverTache(Guid id)
+    {
+        var node = TrouverOuThrow(id);
+        if (node.Statut != Statut.Fait)
+        {
+            throw new InvalidOperationException("Seule une tâche « Fait » peut être archivée.");
+        }
+
+        node.Statut = Statut.Archive;
+        foreach (var descendant in ObtenirDescendants(id).ToList())
+        {
+            descendant.Statut = Statut.Archive;
+        }
+
+        Changed?.Invoke();
+    }
+
+    public void ViderCorbeille()
+    {
+        var aSupprimer = _taches
+            .Where(t => t.Statut == Statut.Archive)
+            .Select(t => t.Id)
+            .ToHashSet();
+
+        if (aSupprimer.Count == 0)
+        {
+            return;
+        }
+
+        _taches.RemoveAll(t => aSupprimer.Contains(t.Id));
+        Changed?.Invoke();
+    }
+
+    private TaskNode TrouverOuThrow(Guid id) =>
+        _taches.FirstOrDefault(t => t.Id == id)
+        ?? throw new InvalidOperationException($"Tâche introuvable : {id}");
+
+    private IEnumerable<TaskNode> ObtenirDescendants(Guid id)
+    {
+        foreach (var enfant in _taches.Where(t => t.ParentId == id))
+        {
+            yield return enfant;
+            foreach (var petitEnfant in ObtenirDescendants(enfant.Id))
+            {
+                yield return petitEnfant;
+            }
+        }
+    }
+
+    private IEnumerable<TaskNode> ObtenirAncetres(TaskNode node)
+    {
+        var courant = node;
+        while (courant.ParentId is Guid parentId)
+        {
+            var parent = _taches.FirstOrDefault(t => t.Id == parentId);
+            if (parent is null)
+            {
+                yield break;
+            }
+
+            yield return parent;
+            courant = parent;
+        }
+    }
+}

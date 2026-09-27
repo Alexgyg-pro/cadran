@@ -1,0 +1,211 @@
+using System.Collections.ObjectModel;
+using System.Windows;
+using System.Windows.Input;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Cadran.Models;
+using Cadran.Services;
+
+namespace Cadran.ViewModels;
+
+public class MainViewModel : ObservableObject
+{
+    private readonly ITaskRepository _repo;
+    private readonly UndoManager _undo;
+
+    public MainViewModel(ITaskRepository repo, UndoManager undo)
+    {
+        _repo = repo;
+        _undo = undo;
+
+        CelluleUrgentImportant = new QuadrantCellViewModel { Titre = "Urgent + Important", Quadrant = Quadrant.UrgentImportant };
+        CelluleNonUrgentImportant = new QuadrantCellViewModel { Titre = "Non urgent + Important", Quadrant = Quadrant.NonUrgentImportant };
+        CelluleUrgentNonImportant = new QuadrantCellViewModel { Titre = "Urgent + Non important", Quadrant = Quadrant.UrgentNonImportant };
+        CelluleNonUrgentNonImportant = new QuadrantCellViewModel { Titre = "Non urgent + Non important", Quadrant = Quadrant.NonUrgentNonImportant };
+
+        foreach (var cellule in new[] { CelluleUrgentImportant, CelluleNonUrgentImportant, CelluleUrgentNonImportant, CelluleNonUrgentNonImportant })
+        {
+            var quadrantCellule = cellule.Quadrant;
+            cellule.ReclassifierCommand = new RelayCommand<Guid?>(id =>
+            {
+                if (id is Guid g)
+                {
+                    Reclassifier(g, quadrantCellule);
+                }
+            });
+        }
+
+        NouvelleTacheCommand = new RelayCommand(() => _repo.AjouterTacheRacine("Nouvelle tâche"));
+        ViderCorbeilleCommand = new RelayCommand(ViderCorbeille);
+        AnnulerCommand = new RelayCommand(Annuler);
+        RetablirCommand = new RelayCommand(Retablir);
+
+        _repo.Changed += Rafraichir;
+        Rafraichir();
+    }
+
+    public ObservableCollection<TaskNodeViewModel> TachesAFaire { get; } = new();
+    public ObservableCollection<TaskNodeViewModel> TachesFaites { get; } = new();
+
+    public QuadrantCellViewModel CelluleUrgentImportant { get; }
+    public QuadrantCellViewModel CelluleNonUrgentImportant { get; }
+    public QuadrantCellViewModel CelluleUrgentNonImportant { get; }
+    public QuadrantCellViewModel CelluleNonUrgentNonImportant { get; }
+
+    public ICommand NouvelleTacheCommand { get; }
+    public ICommand ViderCorbeilleCommand { get; }
+    public ICommand AnnulerCommand { get; }
+    public ICommand RetablirCommand { get; }
+
+    public bool PeutAnnuler => _undo.PeutAnnuler;
+    public bool PeutRetablir => _undo.PeutRetablir;
+
+    internal void ChangerStatut(Guid id, Statut statut) => _repo.DefinirStatut(id, statut);
+
+    internal void Renommer(Guid id, string titre) => _repo.RenommerTache(id, titre);
+
+    internal void DefinirEcheance(Guid id, DateTime? date) => _repo.DefinirEcheance(id, date);
+
+    internal void NouvelleSousTache(Guid parentId) => _repo.AjouterSousTache(parentId, "Nouvelle sous-tâche");
+
+    internal void Archiver(Guid id) => _repo.ArchiverTache(id);
+
+    internal void Reclassifier(Guid id, Quadrant? quadrant)
+    {
+        var ancien = _repo.DefinirQuadrant(id, quadrant);
+        if (ancien == quadrant)
+        {
+            return;
+        }
+
+        _undo.Enregistrer(new UndoableAction
+        {
+            Undo = () => _repo.DefinirQuadrant(id, ancien),
+            Redo = () => _repo.DefinirQuadrant(id, quadrant)
+        });
+
+        OnPropertyChanged(nameof(PeutAnnuler));
+        OnPropertyChanged(nameof(PeutRetablir));
+    }
+
+    private void Annuler()
+    {
+        _undo.Annuler();
+        OnPropertyChanged(nameof(PeutAnnuler));
+        OnPropertyChanged(nameof(PeutRetablir));
+    }
+
+    private void Retablir()
+    {
+        _undo.Retablir();
+        OnPropertyChanged(nameof(PeutAnnuler));
+        OnPropertyChanged(nameof(PeutRetablir));
+    }
+
+    private void ViderCorbeille()
+    {
+        var reponse = MessageBox.Show(
+            "Supprimer définitivement toutes les tâches archivées ? Cette action est irréversible.",
+            "Vider la corbeille",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+
+        if (reponse == MessageBoxResult.Yes)
+        {
+            _repo.ViderCorbeille();
+        }
+    }
+
+    private void Rafraichir()
+    {
+        TachesAFaire.ReplaceAvec(ConstruireSection(Statut.AFaire));
+        TachesFaites.ReplaceAvec(ConstruireSection(Statut.Fait));
+
+        CelluleUrgentImportant.Items.ReplaceAvec(ConstruireCellule(Quadrant.UrgentImportant));
+        CelluleNonUrgentImportant.Items.ReplaceAvec(ConstruireCellule(Quadrant.NonUrgentImportant));
+        CelluleUrgentNonImportant.Items.ReplaceAvec(ConstruireCellule(Quadrant.UrgentNonImportant));
+        CelluleNonUrgentNonImportant.Items.ReplaceAvec(ConstruireCellule(Quadrant.NonUrgentNonImportant));
+
+        OnPropertyChanged(nameof(PeutAnnuler));
+        OnPropertyChanged(nameof(PeutRetablir));
+    }
+
+    /// <summary>
+    /// Construit la liste plate (avec indentation) d'une section de la ToDoList :
+    /// tous les nœuds ayant le statut demandé, avec leur ancêtre affiché en contexte
+    /// atténué lorsque cet ancêtre n'a pas lui-même ce statut.
+    /// </summary>
+    private List<TaskNodeViewModel> ConstruireSection(Statut statutSection)
+    {
+        var resultat = new List<TaskNodeViewModel>();
+        var racines = _repo.Taches.Where(t => t.ParentId is null && t.Statut != Statut.Archive);
+
+        foreach (var racine in racines)
+        {
+            var enfants = _repo.Taches
+                .Where(t => t.ParentId == racine.Id && t.Statut != Statut.Archive)
+                .ToList();
+
+            if (racine.Statut == statutSection)
+            {
+                resultat.Add(new TaskNodeViewModel(racine, 0, estContexte: false, this));
+                foreach (var enfant in enfants.Where(e => e.Statut == statutSection))
+                {
+                    resultat.Add(new TaskNodeViewModel(enfant, 1, estContexte: false, this));
+                }
+            }
+            else
+            {
+                var enfantsSection = enfants.Where(e => e.Statut == statutSection).ToList();
+                if (enfantsSection.Count > 0)
+                {
+                    resultat.Add(new TaskNodeViewModel(racine, 0, estContexte: true, this));
+                    foreach (var enfant in enfantsSection)
+                    {
+                        resultat.Add(new TaskNodeViewModel(enfant, 1, estContexte: false, this));
+                    }
+                }
+            }
+        }
+
+        return resultat;
+    }
+
+    /// <summary>
+    /// Construit la liste plate (avec indentation) d'une cellule de quadrant : tous les
+    /// nœuds classés dans ce quadrant, précédés du fil de leur ancêtre non classé
+    /// (atténué) lorsque ce dernier n'est pas lui-même classé.
+    /// </summary>
+    private List<TaskNodeViewModel> ConstruireCellule(Quadrant quadrant)
+    {
+        var resultat = new List<TaskNodeViewModel>();
+        Guid? dernierAncetreAffiche = null;
+
+        var noeuds = _repo.Taches.Where(t => t.Quadrant == quadrant && t.Statut != Statut.Archive);
+
+        foreach (var noeud in noeuds)
+        {
+            var parent = noeud.ParentId is Guid pid
+                ? _repo.Taches.FirstOrDefault(t => t.Id == pid)
+                : null;
+
+            if (parent is not null && parent.Quadrant is null)
+            {
+                if (dernierAncetreAffiche != parent.Id)
+                {
+                    resultat.Add(new TaskNodeViewModel(parent, 0, estContexte: true, this));
+                    dernierAncetreAffiche = parent.Id;
+                }
+
+                resultat.Add(new TaskNodeViewModel(noeud, 1, estContexte: false, this));
+            }
+            else
+            {
+                resultat.Add(new TaskNodeViewModel(noeud, 0, estContexte: false, this));
+                dernierAncetreAffiche = null;
+            }
+        }
+
+        return resultat;
+    }
+}

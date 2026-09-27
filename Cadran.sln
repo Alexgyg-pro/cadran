@@ -1,0 +1,28 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cadran", "Cadran\Cadran.csproj", "{A284AC00-4F7D-4844-829C-54413D65A0F6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cadran.Tests", "Cadran.Tests\Cadran.Tests.csproj", "{E75D17DA-F3CD-42E8-BD9B-253FFA12A45D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A284AC00-4F7D-4844-829C-54413D65A0F6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A284AC00-4F7D-4844-829C-54413D65A0F6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A284AC00-4F7D-4844-829C-54413D65A0F6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A284AC00-4F7D-4844-829C-54413D65A0F6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E75D17DA-F3CD-42E8-BD9B-253FFA12A45D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E75D17DA-F3CD-42E8-BD9B-253FFA12A45D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E75D17DA-F3CD-42E8-BD9B-253FFA12A45D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E75D17DA-F3CD-42E8-BD9B-253FFA12A45D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
