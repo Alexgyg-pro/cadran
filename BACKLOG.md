@@ -3,26 +3,76 @@
 Backlog de user stories pour les évolutions post-V1. Chaque entrée : statut,
 priorité, description, critères d'acceptation.
 
+Deux sections : **À faire** (à prioriser) et **Terminé** (les US les plus
+récemment achevées en premier).
+
 ---
 
-## US-001 — Barre d'état de sauvegarde + Annuler/Rétablir dans le menu contextuel
+## À faire
+
+### US-003 — Renommer une tâche depuis le menu contextuel
+
+**Priorité :** à définir
+
+En tant qu'utilisateur, je veux pouvoir renommer une tâche de façon fiable,
+sans que le glisser-déposer n'interfère avec la sélection de texte.
+
+**Contexte :** le titre est un TextBox toujours éditable ; cliquer dessus
+pour amorcer un drag sélectionne le texte à la place la plupart du temps
+(seul un clic hors de la zone de texte permet de glisser correctement).
+
+**Piste retenue par le PO :** déplacer l'édition du titre dans le menu
+contextuel plutôt que de la laisser toujours accessible par simple clic —
+supprime le conflit avec le drag à la source.
+
+**Critères d'acceptation (à affiner) :**
+- Le titre n'est plus un champ toujours éditable ; un simple clic-glissé
+  n'importe où sur la ligne amorce un déplacement.
+- "Renommer…" dans le menu contextuel bascule la ligne en mode édition
+  (ou ouvre une saisie dédiée) ; validation par Entrée ou perte de focus.
+
+---
+
+### US-004 — Commentaire par tâche (markdown)
+
+**Priorité :** à définir
+
+En tant qu'utilisateur, je veux pouvoir attacher une note détaillée à
+chaque tâche ou sous-tâche, mise en forme en markdown.
+
+**Critères d'acceptation (à affiner) :**
+- Double-clic sur une tâche/sous-tâche "vivante" (noire) → modale affichant
+  son commentaire (rendu markdown).
+- Le menu contextuel permet d'éditer ce commentaire (saisie markdown brute).
+- Nouveau champ `Commentaire` (string?) sur TaskNode, persisté en JSON.
+- Une tâche sans commentaire n'affiche aucun indicateur superflu (ou un
+  indicateur discret à définir) dans les listes/cellules.
+
+---
+
+## Terminé
+
+### US-005 — Écran "Comprendre la matrice d'Eisenhower"
 
 **Statut :** Fait (2026-09-28)
 
-En tant qu'utilisateur, je veux voir si mes modifications sont enregistrées
-sans avoir à y penser, et ne pas avoir de boutons "Annuler"/"Rétablir"
-imposants dans la barre d'outils.
+En tant qu'utilisateur, je ne veux pas d'aide sur le fonctionnement de
+l'application, mais je veux un écran expliquant en profondeur la théorie
+derrière la matrice d'Eisenhower — notamment comment déterminer si une
+tâche est urgente et/ou importante.
 
 **Livré :**
-- Barre d'état en bas de fenêtre : "Enregistré" (vert) / "Modifications non
-  enregistrées…" (ambre), reflétant en direct le minuteur de sauvegarde
-  débouncée.
-- Boutons "Annuler"/"Rétablir" retirés de la barre d'outils ; disponibles
-  dans le menu contextuel de chaque tâche. Ctrl+Z/Ctrl+Y restent actifs.
+- Bouton "Aide" dans une barre d'outils en haut de la fenêtre, aligné à
+  gauche.
+- Fenêtre dédiée (non modale) : origine et principe de la matrice
+  (urgence/importance comme deux axes indépendants), question à se poser
+  pour chacun des deux axes, détail des quatre cadrans et de ce qu'ils
+  impliquent en pratique, piège du report qui transforme l'important en
+  urgent.
 
 ---
 
-## US-002 — Cascade de classement + révision de l'affichage ToDoList/cellule
+### US-002 — Cascade de classement + révision de l'affichage ToDoList/cellule
 
 **Statut :** Fait (2026-09-28)
 
@@ -63,68 +113,17 @@ ou entre deux cellules différentes.
 
 ---
 
-## US-003 — Renommer une tâche depuis le menu contextuel
+### US-001 — Barre d'état de sauvegarde + Annuler/Rétablir dans le menu contextuel
 
-**Statut :** À faire
-**Priorité :** à définir
+**Statut :** Fait (2026-09-28)
 
-En tant qu'utilisateur, je veux pouvoir renommer une tâche de façon fiable,
-sans que le glisser-déposer n'interfère avec la sélection de texte.
+En tant qu'utilisateur, je veux voir si mes modifications sont enregistrées
+sans avoir à y penser, et ne pas avoir de boutons "Annuler"/"Rétablir"
+imposants dans la barre d'outils.
 
-**Contexte :** le titre est un TextBox toujours éditable ; cliquer dessus
-pour amorcer un drag sélectionne le texte à la place la plupart du temps
-(seul un clic hors de la zone de texte permet de glisser correctement).
-
-**Piste retenue par le PO :** déplacer l'édition du titre dans le menu
-contextuel plutôt que de la laisser toujours accessible par simple clic —
-supprime le conflit avec le drag à la source.
-
-**Critères d'acceptation (à affiner) :**
-- Le titre n'est plus un champ toujours éditable ; un simple clic-glissé
-  n'importe où sur la ligne amorce un déplacement.
-- "Renommer…" dans le menu contextuel bascule la ligne en mode édition
-  (ou ouvre une saisie dédiée) ; validation par Entrée ou perte de focus.
-
----
-
-## US-004 — Commentaire par tâche (markdown)
-
-**Statut :** À faire
-**Priorité :** à définir
-
-En tant qu'utilisateur, je veux pouvoir attacher une note détaillée à
-chaque tâche ou sous-tâche, mise en forme en markdown.
-
-**Critères d'acceptation (à affiner) :**
-- Double-clic sur une tâche/sous-tâche "vivante" (noire) → modale affichant
-  son commentaire (rendu markdown).
-- Le menu contextuel permet d'éditer ce commentaire (saisie markdown brute).
-- Nouveau champ `Commentaire` (string?) sur TaskNode, persisté en JSON.
-- Une tâche sans commentaire n'affiche aucun indicateur superflu (ou un
-  indicateur discret à définir) dans les listes/cellules.
-
----
-
-## US-005 — Écran "Comprendre la matrice d'Eisenhower"
-
-**Statut :** À faire
-**Priorité :** à définir
-
-En tant qu'utilisateur, je ne veux pas d'aide sur le fonctionnement de
-l'application, mais je veux un écran expliquant en profondeur la théorie
-derrière la matrice d'Eisenhower — notamment comment déterminer si une
-tâche est urgente et/ou importante.
-
-**Contenu à rédiger (par l'équipe de dev) :**
-- Origine et principe de la matrice (distinction urgence/importance).
-- Questions à se poser pour qualifier l'importance d'une tâche.
-- Questions à se poser pour qualifier l'urgence d'une tâche.
-- Le cas "ni urgent ni important" (readily identifiable, à traiter
-  brièvement).
-- Ce que chaque quadrant implique en pratique (agir, planifier, déléguer,
-  éliminer).
-
-**Critères d'acceptation (à affiner) :**
-- Accessible depuis l'application (emplacement à définir : menu, bouton
-  dédié).
-- Contenu réel, pas un simple mode d'emploi de l'UI.
+**Livré :**
+- Barre d'état en bas de fenêtre : "Enregistré" (vert) / "Modifications non
+  enregistrées…" (ambre), reflétant en direct le minuteur de sauvegarde
+  débouncée.
+- Boutons "Annuler"/"Rétablir" retirés de la barre d'outils ; disponibles
+  dans le menu contextuel de chaque tâche. Ctrl+Z/Ctrl+Y restent actifs.
