@@ -31,6 +31,7 @@
                     <Separator/>
                     <MenuItem Header="Retirer du classement" Command="{Binding DeplacerVersCommand}"/>
                 </MenuItem>
+                <MenuItem Header="Renommer…" Command="{Binding RenommerCommand}" IsEnabled="{Binding EstModifiable}"/>
                 <MenuItem Header="Nouvelle sous-tâche"
                           Command="{Binding NouvelleSousTacheCommand}"
                           IsEnabled="{Binding EstRacine}"/>
@@ -76,12 +77,9 @@
                     </CheckBox.Style>
                 </CheckBox>
 
-                <TextBox Text="{Binding Titre, UpdateSourceTrigger=LostFocus}"
-                         BorderThickness="0" Background="Transparent" MinWidth="120"
-                         VerticalAlignment="Center"
-                         ContextMenu="{StaticResource MenuContextuelTache}">
-                    <TextBox.Style>
-                        <Style TargetType="TextBox">
+                <TextBlock Text="{Binding Titre}" MinWidth="120" VerticalAlignment="Center">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding EstFait}" Value="True">
                                     <Setter Property="TextDecorations" Value="Strikethrough"/>
@@ -90,8 +88,25 @@
                                     <Setter Property="FontStyle" Value="Italic"/>
                                     <Setter Property="Foreground" Value="Gray"/>
                                 </DataTrigger>
-                                <DataTrigger Binding="{Binding EstLectureSeule}" Value="True">
-                                    <Setter Property="IsReadOnly" Value="True"/>
+                                <DataTrigger Binding="{Binding EstEnEdition}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <TextBox Text="{Binding Titre, UpdateSourceTrigger=LostFocus}"
+                         BorderThickness="0" Background="Transparent" MinWidth="120"
+                         VerticalAlignment="Center"
+                         ContextMenu="{StaticResource MenuContextuelTache}"
+                         behaviors:EditionTitreBehavior.Actif="True">
+                    <TextBox.Style>
+                        <Style TargetType="TextBox">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding EstEnEdition}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>

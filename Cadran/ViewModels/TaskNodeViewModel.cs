@@ -42,6 +42,7 @@ public class TaskNodeViewModel : ObservableObject
         RetablirCommand = new RelayCommand(_proprietaire.Retablir);
         CommentaireCommand = new RelayCommand(() => OuvrirCommentaire(forcerEdition: false), () => !EstLectureSeule);
         EditerCommentaireCommand = new RelayCommand(() => OuvrirCommentaire(forcerEdition: true), () => !EstLectureSeule);
+        RenommerCommand = new RelayCommand(() => EstEnEdition = true, () => !EstLectureSeule);
     }
 
     public TaskNode Modele { get; }
@@ -67,6 +68,19 @@ public class TaskNodeViewModel : ObservableObject
     public bool PeutAnnuler => _proprietaire.PeutAnnuler;
     public bool PeutRetablir => _proprietaire.PeutRetablir;
     public bool ADuCommentaire => !string.IsNullOrWhiteSpace(Modele.Commentaire);
+
+    private bool _estEnEdition;
+
+    /// <summary>Bascule l'affichage du titre entre TextBlock (par défaut, glissable) et
+    /// TextBox (édition, déclenchée par "Renommer…" dans le menu contextuel).</summary>
+    public bool EstEnEdition
+    {
+        get => _estEnEdition;
+        set => SetProperty(ref _estEnEdition, value);
+    }
+
+    /// <summary>Appelé par le comportement d'édition à la perte de focus du TextBox.</summary>
+    public void TerminerEdition() => EstEnEdition = false;
 
     /// <summary>Case à cocher de la ligne : reflète et pilote le statut Fait/À faire.</summary>
     public bool Coche
@@ -131,6 +145,7 @@ public class TaskNodeViewModel : ObservableObject
     public ICommand RetablirCommand { get; }
     public ICommand CommentaireCommand { get; }
     public ICommand EditerCommentaireCommand { get; }
+    public ICommand RenommerCommand { get; }
 
     private void OuvrirCommentaire(bool forcerEdition)
     {
