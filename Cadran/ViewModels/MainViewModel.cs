@@ -182,12 +182,21 @@ public class MainViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Une tâche et sa sous-tâche "voyagent ensemble" quand elles finissent classées
+    /// dans le même quadrant (y compris "toutes les deux non classées") : dans ce cas,
+    /// normal, pas de rappel visuel nécessaire. Le grisé/l'ancrage n'intervient que
+    /// lorsqu'elles se retrouvent effectivement séparées (split) entre la ToDoList et
+    /// une cellule, ou entre deux cellules différentes.
+    /// </summary>
+    private static bool VoyagentEnsemble(TaskNode racine, TaskNode enfant) =>
+        racine.Quadrant is not null && enfant.Quadrant == racine.Quadrant;
+
+    /// <summary>
     /// Construit la liste plate (avec indentation) d'une section de la ToDoList.
-    /// Une racine non classée ayant ce statut s'affiche normalement, avec ses
-    /// sous-tâches de même statut (classées ou non — une sous-tâche classée reste
-    /// visible mais atténuée, en référence vers sa cellule). Une racine classée, elle,
-    /// disparaît de la ToDoList — sauf si au moins une sous-tâche de ce statut a encore
-    /// besoin d'elle comme ancrage visuel, auquel cas elle s'affiche en contexte atténué.
+    /// Une racine non classée ayant ce statut s'affiche normalement. Une racine classée
+    /// disparaît de la ToDoList (elle "vit" désormais dans sa cellule) — sauf si au
+    /// moins une sous-tâche de ce statut est séparée d'elle (split), auquel cas elle
+    /// s'affiche en ancrage atténué pour resituer cette sous-tâche.
     /// </summary>
     private List<TaskNodeViewModel> ConstruireSection(Statut statutSection)
     {
@@ -196,22 +205,22 @@ public class MainViewModel : ObservableObject
 
         foreach (var racine in racines)
         {
-            var enfantsSection = _repo.Taches
-                .Where(t => t.ParentId == racine.Id && t.Statut == statutSection)
+            var enfantsSepares = _repo.Taches
+                .Where(t => t.ParentId == racine.Id && t.Statut == statutSection && !VoyagentEnsemble(racine, t))
                 .ToList();
 
             if (racine.Statut == statutSection && racine.Quadrant is null)
             {
                 resultat.Add(new TaskNodeViewModel(racine, 0, estContexte: false, this, grisageClassementActif: true));
-                foreach (var enfant in enfantsSection)
+                foreach (var enfant in enfantsSepares)
                 {
                     resultat.Add(new TaskNodeViewModel(enfant, 1, estContexte: false, this, grisageClassementActif: true));
                 }
             }
-            else if (enfantsSection.Count > 0)
+            else if (enfantsSepares.Count > 0)
             {
                 resultat.Add(new TaskNodeViewModel(racine, 0, estContexte: true, this));
-                foreach (var enfant in enfantsSection)
+                foreach (var enfant in enfantsSepares)
                 {
                     resultat.Add(new TaskNodeViewModel(enfant, 1, estContexte: false, this, grisageClassementActif: true));
                 }
@@ -222,37 +231,38 @@ public class MainViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Construit la liste plate (avec indentation) d'une cellule de quadrant : tous les
-    /// nœuds classés dans ce quadrant, précédés du fil de leur ancêtre non classé
-    /// (atténué) lorsque ce dernier n'est pas lui-même classé.
+    /// Construit la liste plate (avec indentation) d'une cellule de quadrant, racine par
+    /// racine : une racine classée dans ce quadrant s'affiche normalement avec ses
+    /// sous-tâches qui l'ont suivie (même quadrant), indentées sous elle. Une sous-tâche
+    /// classée ici séparément de sa racine (split) affiche cette dernière en ancrage
+    /// atténué au-dessus, pour resituer la hiérarchie.
     /// </summary>
     private List<TaskNodeViewModel> ConstruireCellule(Quadrant quadrant)
     {
         var resultat = new List<TaskNodeViewModel>();
-        Guid? dernierAncetreAffiche = null;
+        var racines = _repo.Taches.Where(t => t.ParentId is null && t.Statut != Statut.Archive);
 
-        var noeuds = _repo.Taches.Where(t => t.Quadrant == quadrant && t.Statut != Statut.Archive);
-
-        foreach (var noeud in noeuds)
+        foreach (var racine in racines)
         {
-            var parent = noeud.ParentId is Guid pid
-                ? _repo.Taches.FirstOrDefault(t => t.Id == pid)
-                : null;
+            var enfantsIci = _repo.Taches
+                .Where(t => t.ParentId == racine.Id && t.Statut != Statut.Archive && t.Quadrant == quadrant)
+                .ToList();
 
-            if (parent is not null && parent.Quadrant is null)
+            if (racine.Quadrant == quadrant)
             {
-                if (dernierAncetreAffiche != parent.Id)
+                resultat.Add(new TaskNodeViewModel(racine, 0, estContexte: false, this));
+                foreach (var enfant in enfantsIci)
                 {
-                    resultat.Add(new TaskNodeViewModel(parent, 0, estContexte: true, this));
-                    dernierAncetreAffiche = parent.Id;
+                    resultat.Add(new TaskNodeViewModel(enfant, 1, estContexte: false, this));
                 }
-
-                resultat.Add(new TaskNodeViewModel(noeud, 1, estContexte: false, this));
             }
-            else
+            else if (enfantsIci.Count > 0)
             {
-                resultat.Add(new TaskNodeViewModel(noeud, 0, estContexte: false, this));
-                dernierAncetreAffiche = null;
+                resultat.Add(new TaskNodeViewModel(racine, 0, estContexte: true, this));
+                foreach (var enfant in enfantsIci)
+                {
+                    resultat.Add(new TaskNodeViewModel(enfant, 1, estContexte: false, this));
+                }
             }
         }
 

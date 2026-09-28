@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Threading;
 using Cadran.Services;
 using Cadran.ViewModels;
 
@@ -11,6 +12,16 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        // Filet de sécurité : une exception non prévue ne doit jamais fermer
+        // l'application ni faire perdre le travail en cours.
+        DispatcherUnhandledException += (_, args) =>
+        {
+            MessageBox.Show(
+                $"Une erreur inattendue est survenue et a été ignorée :\n\n{args.Exception.Message}",
+                "Cadran", MessageBoxButton.OK, MessageBoxImage.Warning);
+            args.Handled = true;
+        };
 
         var persistence = new JsonPersistenceService();
         var repo = new TaskRepository();
