@@ -5,13 +5,13 @@
         Height="720" Width="640" MinHeight="400" MinWidth="480"
         WindowStartupLocation="CenterOwner">
     <ScrollViewer Padding="24" VerticalScrollBarVisibility="Auto">
-        <StackPanel MaxWidth="560" HorizontalAlignment="Left">
+        <StackPanel MaxWidth="560" HorizontalAlignment="Left" TextElement.FontSize="15">
 
-            <TextBlock Text="Comprendre la matrice d'Eisenhower" FontSize="20" FontWeight="Bold" Margin="0,0,0,4"/>
+            <TextBlock Text="Comprendre la matrice d'Eisenhower" FontSize="24" FontWeight="Bold" Margin="0,0,0,4"/>
             <TextBlock Text="La théorie derrière les quatre cadrans — pas un mode d'emploi de l'application."
                        FontStyle="Italic" Foreground="Gray" Margin="0,0,0,16" TextWrapping="Wrap"/>
 
-            <TextBlock Text="Une distinction, pas une échelle" FontSize="15" FontWeight="Bold" Margin="0,12,0,4"/>
+            <TextBlock Text="Une distinction, pas une échelle" FontSize="19" FontWeight="Bold" Margin="0,12,0,4"/>
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
                 La matrice s'appuie sur une phrase attribuée à Dwight D. Eisenhower : « Ce qui est important
                 est rarement urgent, et ce qui est urgent est rarement important. » L'idée centrale est que
@@ -21,7 +21,7 @@
                 de mauvaise priorisation.
             </TextBlock>
 
-            <TextBlock Text="Qu'est-ce qui rend une tâche urgente ?" FontSize="15" FontWeight="Bold" Margin="0,12,0,4"/>
+            <TextBlock Text="Qu'est-ce qui rend une tâche urgente ?" FontSize="19" FontWeight="Bold" Margin="0,12,0,4"/>
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                 L'urgence se mesure à la pression du temps : que se passe-t-il si je ne m'en occupe pas
                 maintenant, ou dans les toutes prochaines heures ?
@@ -38,7 +38,7 @@
                 pression que sur ce qui compte vraiment pour vous.
             </TextBlock>
 
-            <TextBlock Text="Qu'est-ce qui rend une tâche importante ?" FontSize="15" FontWeight="Bold" Margin="0,12,0,4"/>
+            <TextBlock Text="Qu'est-ce qui rend une tâche importante ?" FontSize="19" FontWeight="Bold" Margin="0,12,0,4"/>
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                 L'importance se mesure à l'alignement avec ce qui compte réellement pour vous : vos objectifs,
                 vos responsabilités choisies, ce que vous voulez accomplir à moyen ou long terme.
@@ -54,9 +54,9 @@
                 boussole, pas depuis celle de la personne qui vous sollicite.
             </TextBlock>
 
-            <TextBlock Text="Les quatre cadrans" FontSize="15" FontWeight="Bold" Margin="0,16,0,4"/>
+            <TextBlock Text="Les quatre cadrans" FontSize="19" FontWeight="Bold" Margin="0,16,0,4"/>
 
-            <TextBlock Text="Urgent + Important — Faire" FontWeight="Bold" Margin="0,8,0,2"/>
+            <TextBlock Text="Urgent + Important — Faire" FontSize="16" FontWeight="Bold" Margin="0,8,0,2"/>
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                 Les crises réelles, les échéances qui comptent vraiment, les problèmes qui touchent
                 directement vos objectifs. À traiter en priorité — mais un cadran qui déborde en permanence
@@ -64,7 +64,7 @@
                 cadran suivant qu'on réduit celui-ci avec le temps.
             </TextBlock>
 
-            <TextBlock Text="Non urgent + Important — Planifier" FontWeight="Bold" Margin="0,8,0,2"/>
+            <TextBlock Text="Non urgent + Important — Planifier" FontSize="16" FontWeight="Bold" Margin="0,8,0,2"/>
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                 Le cadran le plus négligé, et pourtant le plus rentable à long terme : formation, prévention,
                 relations, réflexion stratégique, tout ce qui construit sans jamais réclamer d'attention
@@ -73,7 +73,7 @@
                 basculé dans le premier cadran, souvent dans de moins bonnes conditions).
             </TextBlock>
 
-            <TextBlock Text="Urgent + Non important — Déléguer" FontWeight="Bold" Margin="0,8,0,2"/>
+            <TextBlock Text="Urgent + Non important — Déléguer" FontSize="16" FontWeight="Bold" Margin="0,8,0,2"/>
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                 Les sollicitations des autres, les interruptions, certaines réunions ou messages qui exigent
                 une réponse rapide sans faire avancer vos propres objectifs. À déléguer quand c'est possible,
@@ -81,14 +81,14 @@
                 l'urgence des autres dicter tout votre emploi du temps.
             </TextBlock>
 
-            <TextBlock Text="Non urgent + Non important — Éliminer" FontWeight="Bold" Margin="0,8,0,2"/>
+            <TextBlock Text="Non urgent + Non important — Éliminer" FontSize="16" FontWeight="Bold" Margin="0,8,0,2"/>
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                 Les distractions, les tâches sans réelle valeur. C'est le seul cadran qui ne demande pas de
                 grand débat : si une tâche y atterrit honnêtement, elle mérite le plus souvent d'être
                 purement abandonnée.
             </TextBlock>
 
-            <TextBlock Text="Le piège à long terme" FontSize="15" FontWeight="Bold" Margin="0,16,0,4"/>
+            <TextBlock Text="Le piège à long terme" FontSize="19" FontWeight="Bold" Margin="0,16,0,4"/>
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,16">
                 Une tâche importante mais non urgente, laissée de côté trop longtemps, finit presque toujours
                 par devenir urgente — par accumulation du retard ou de la pression. C'est précisément ce que
