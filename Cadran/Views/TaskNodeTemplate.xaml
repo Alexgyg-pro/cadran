@@ -111,10 +111,16 @@
                     </DatePicker.Style>
                 </DatePicker>
 
-                <Border Width="8" Height="8" CornerRadius="4" Background="#5B6B7A"
-                        Margin="6,0,0,0" VerticalAlignment="Center" ToolTip="A un commentaire">
-                    <Border.Style>
-                        <Style TargetType="Border">
+                <Button Width="8" Height="8" Padding="0" BorderThickness="0" Background="Transparent"
+                        Margin="6,0,0,0" VerticalAlignment="Center" Cursor="Hand"
+                        ToolTip="Voir/éditer le commentaire" Command="{Binding CommentaireCommand}">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Ellipse Fill="#5B6B7A"/>
+                        </ControlTemplate>
+                    </Button.Template>
+                    <Button.Style>
+                        <Style TargetType="Button">
                             <Setter Property="Visibility" Value="Collapsed"/>
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding ADuCommentaire}" Value="True">
@@ -122,8 +128,8 @@
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </Border.Style>
-                </Border>
+                    </Button.Style>
+                </Button>
             </StackPanel>
         </Border>
     </DataTemplate>
