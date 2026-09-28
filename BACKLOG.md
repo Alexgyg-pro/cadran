@@ -10,30 +10,27 @@ récemment achevées en premier).
 
 ## À faire
 
-### US-003 — Renommer une tâche depuis le menu contextuel
-
-**Priorité :** à définir
-
-En tant qu'utilisateur, je veux pouvoir renommer une tâche de façon fiable,
-sans que le glisser-déposer n'interfère avec la sélection de texte.
-
-**Contexte :** le titre est un TextBox toujours éditable ; cliquer dessus
-pour amorcer un drag sélectionne le texte à la place la plupart du temps
-(seul un clic hors de la zone de texte permet de glisser correctement).
-
-**Piste retenue par le PO :** déplacer l'édition du titre dans le menu
-contextuel plutôt que de la laisser toujours accessible par simple clic —
-supprime le conflit avec le drag à la source.
-
-**Critères d'acceptation (à affiner) :**
-- Le titre n'est plus un champ toujours éditable ; un simple clic-glissé
-  n'importe où sur la ligne amorce un déplacement.
-- "Renommer…" dans le menu contextuel bascule la ligne en mode édition
-  (ou ouvre une saisie dédiée) ; validation par Entrée ou perte de focus.
+_Rien en attente pour l'instant._
 
 ---
 
 ## Terminé
+
+### US-003 — Renommer une tâche depuis le menu contextuel
+
+**Statut :** Fait (2026-09-28)
+
+En tant qu'utilisateur, je veux pouvoir renommer une tâche de façon fiable,
+sans que le glisser-déposer n'interfère avec la sélection de texte.
+
+**Livré :**
+- Le titre n'est plus un TextBox toujours éditable : c'est un TextBlock
+  par défaut, glissable comme le reste de la ligne.
+- "Renommer…" dans le menu contextuel bascule vers un TextBox d'édition :
+  focus + sélection automatique, Entrée valide, Échap annule la saisie
+  en cours, perte de focus repasse en affichage normal.
+
+---
 
 ### US-004 — Commentaire par tâche (markdown)
 
@@ -54,7 +51,8 @@ chaque tâche ou sous-tâche, mise en forme en markdown.
   puces), sans dépendance externe.
 - Nouveau champ `Commentaire` (string?) sur TaskNode, persisté en JSON.
 - Pastille discrète dans les lignes ayant un commentaire ; rien
-  n'apparaît sinon.
+  n'apparaît sinon. Cliquable en un seul clic (curseur main au survol),
+  affinage demandé par le PO après coup.
 
 ---
 
