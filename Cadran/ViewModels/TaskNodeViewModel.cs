@@ -26,6 +26,8 @@ public class TaskNodeViewModel : ObservableObject
         DeplacerVersCommand = new RelayCommand<Quadrant?>(q => _proprietaire.Reclassifier(Id, q));
         NouvelleSousTacheCommand = new RelayCommand(() => _proprietaire.NouvelleSousTache(Id));
         SupprimerCommand = new RelayCommand(() => _proprietaire.Archiver(Id));
+        AnnulerCommand = new RelayCommand(_proprietaire.Annuler);
+        RetablirCommand = new RelayCommand(_proprietaire.Retablir);
     }
 
     public TaskNode Modele { get; }
@@ -38,6 +40,8 @@ public class TaskNodeViewModel : ObservableObject
     public Quadrant? Quadrant => Modele.Quadrant;
     public bool EstClasse => Modele.Quadrant is not null;
     public bool EstFait => Modele.Statut == Statut.Fait;
+    public bool PeutAnnuler => _proprietaire.PeutAnnuler;
+    public bool PeutRetablir => _proprietaire.PeutRetablir;
 
     /// <summary>Case à cocher de la ligne : reflète et pilote le statut Fait/À faire.</summary>
     public bool Coche
@@ -98,4 +102,6 @@ public class TaskNodeViewModel : ObservableObject
     public ICommand DeplacerVersCommand { get; }
     public ICommand NouvelleSousTacheCommand { get; }
     public ICommand SupprimerCommand { get; }
+    public ICommand AnnulerCommand { get; }
+    public ICommand RetablirCommand { get; }
 }

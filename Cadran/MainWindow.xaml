@@ -14,18 +14,11 @@
 
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="8">
-            <Button Content="Annuler (Ctrl+Z)" Command="{Binding AnnulerCommand}"
-                    IsEnabled="{Binding PeutAnnuler}" Padding="6,3" Margin="0,0,6,0"/>
-            <Button Content="Rétablir (Ctrl+Y)" Command="{Binding RetablirCommand}"
-                    IsEnabled="{Binding PeutRetablir}" Padding="6,3"/>
-        </StackPanel>
-
-        <Grid Grid.Row="1" Margin="4">
+        <Grid Grid.Row="0" Margin="4">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="*"/>
@@ -43,5 +36,22 @@
 
             <views:ToDoListView Grid.Row="0" Grid.RowSpan="2" Grid.Column="2"/>
         </Grid>
+
+        <StatusBar Grid.Row="1">
+            <StatusBarItem>
+                <TextBlock Text="{Binding TexteStatut}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="#2E7D32"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding EstEnregistre}" Value="False">
+                                    <Setter Property="Foreground" Value="#B8860B"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StatusBarItem>
+        </StatusBar>
     </Grid>
 </Window>

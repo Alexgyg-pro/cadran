@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Cadran.Models;
@@ -12,11 +13,24 @@ public class MainViewModel : ObservableObject
 {
     private readonly ITaskRepository _repo;
     private readonly UndoManager _undo;
+    private readonly IPersistenceService _persistence;
+    private readonly DispatcherTimer _minuteurSauvegarde;
+    private bool _estEnregistre = true;
 
-    public MainViewModel(ITaskRepository repo, UndoManager undo)
+    public MainViewModel(ITaskRepository repo, UndoManager undo, IPersistenceService persistence)
     {
         _repo = repo;
         _undo = undo;
+        _persistence = persistence;
+
+        // Sauvegarde automatique débouncée : chaque mutation relance ce minuteur ;
+        // seule la dernière rafale (ex. drag & drop) déclenche réellement l'écriture disque.
+        _minuteurSauvegarde = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+        _minuteurSauvegarde.Tick += (_, _) =>
+        {
+            _minuteurSauvegarde.Stop();
+            Sauvegarder();
+        };
 
         CelluleUrgentImportant = new QuadrantCellViewModel { Titre = "Urgent + Important", Quadrant = Quadrant.UrgentImportant };
         CelluleNonUrgentImportant = new QuadrantCellViewModel { Titre = "Non urgent + Important", Quadrant = Quadrant.NonUrgentImportant };
@@ -40,7 +54,7 @@ public class MainViewModel : ObservableObject
         AnnulerCommand = new RelayCommand(Annuler);
         RetablirCommand = new RelayCommand(Retablir);
 
-        _repo.Changed += Rafraichir;
+        _repo.Changed += OnRepoChanged;
         Rafraichir();
     }
 
@@ -59,6 +73,41 @@ public class MainViewModel : ObservableObject
 
     public bool PeutAnnuler => _undo.PeutAnnuler;
     public bool PeutRetablir => _undo.PeutRetablir;
+
+    public bool EstEnregistre
+    {
+        get => _estEnregistre;
+        private set
+        {
+            if (SetProperty(ref _estEnregistre, value))
+            {
+                OnPropertyChanged(nameof(TexteStatut));
+            }
+        }
+    }
+
+    public string TexteStatut => EstEnregistre ? "Enregistré" : "Modifications non enregistrées…";
+
+    /// <summary>Sauvegarde synchrone immédiate, utilisée à la fermeture de l'application.</summary>
+    public void SauvegarderImmediatement()
+    {
+        _minuteurSauvegarde.Stop();
+        Sauvegarder();
+    }
+
+    private void Sauvegarder()
+    {
+        _persistence.Sauvegarder(new PersistedStore { Version = 1, Taches = _repo.Taches.ToList() });
+        EstEnregistre = true;
+    }
+
+    private void OnRepoChanged()
+    {
+        Rafraichir();
+        EstEnregistre = false;
+        _minuteurSauvegarde.Stop();
+        _minuteurSauvegarde.Start();
+    }
 
     internal void ChangerStatut(Guid id, Statut statut) => _repo.DefinirStatut(id, statut);
 
@@ -88,14 +137,14 @@ public class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(PeutRetablir));
     }
 
-    private void Annuler()
+    internal void Annuler()
     {
         _undo.Annuler();
         OnPropertyChanged(nameof(PeutAnnuler));
         OnPropertyChanged(nameof(PeutRetablir));
     }
 
-    private void Retablir()
+    internal void Retablir()
     {
         _undo.Retablir();
         OnPropertyChanged(nameof(PeutAnnuler));

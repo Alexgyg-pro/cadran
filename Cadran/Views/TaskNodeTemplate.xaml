@@ -12,6 +12,9 @@
             <!-- Partagé entre le Border et le TextBox du titre : un TextBox affiche par
                  défaut son propre menu Copier/Coller/Couper, qui masquerait sinon celui-ci. -->
             <ContextMenu x:Key="MenuContextuelTache">
+                <MenuItem Header="Annuler" Command="{Binding AnnulerCommand}" IsEnabled="{Binding PeutAnnuler}" InputGestureText="Ctrl+Z"/>
+                <MenuItem Header="Rétablir" Command="{Binding RetablirCommand}" IsEnabled="{Binding PeutRetablir}" InputGestureText="Ctrl+Y"/>
+                <Separator/>
                 <MenuItem Header="Déplacer vers…">
                     <MenuItem Header="Urgent + Important"
                               Command="{Binding DeplacerVersCommand}"
