@@ -115,6 +115,8 @@ public class MainViewModel : ObservableObject
 
     internal void DefinirEcheance(Guid id, DateTime? date) => _repo.DefinirEcheance(id, date);
 
+    internal void DefinirCommentaire(Guid id, string? commentaire) => _repo.DefinirCommentaire(id, commentaire);
+
     internal void NouvelleSousTache(Guid parentId) => _repo.AjouterSousTache(parentId, "Nouvelle sous-tâche");
 
     internal void Archiver(Guid id) => _repo.ArchiverTache(id);

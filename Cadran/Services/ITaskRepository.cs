@@ -15,6 +15,7 @@ public interface ITaskRepository
 
     void RenommerTache(Guid id, string titre);
     void DefinirEcheance(Guid id, DateTime? echeance);
+    void DefinirCommentaire(Guid id, string? commentaire);
 
     void DefinirStatut(Guid id, Statut statut);
 

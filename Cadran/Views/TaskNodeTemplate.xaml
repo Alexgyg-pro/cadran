@@ -34,6 +34,7 @@
                 <MenuItem Header="Nouvelle sous-tâche"
                           Command="{Binding NouvelleSousTacheCommand}"
                           IsEnabled="{Binding EstRacine}"/>
+                <MenuItem Header="Commentaire…" Command="{Binding EditerCommentaireCommand}" IsEnabled="{Binding EstModifiable}"/>
                 <Separator/>
                 <MenuItem Header="Marquer fait" Command="{Binding MarquerFaitCommand}"/>
                 <MenuItem Header="Repasser à faire" Command="{Binding MarquerAFaireCommand}"/>
@@ -46,6 +47,9 @@
                 Background="Transparent"
                 ContextMenu="{StaticResource MenuContextuelTache}"
                 behaviors:TaskDragDropBehavior.IsDragSource="True">
+            <Border.InputBindings>
+                <MouseBinding Gesture="LeftDoubleClick" Command="{Binding CommentaireCommand}"/>
+            </Border.InputBindings>
             <Border.Style>
                 <Style TargetType="Border">
                     <Style.Triggers>
@@ -106,6 +110,20 @@
                         </Style>
                     </DatePicker.Style>
                 </DatePicker>
+
+                <Border Width="8" Height="8" CornerRadius="4" Background="#5B6B7A"
+                        Margin="6,0,0,0" VerticalAlignment="Center" ToolTip="A un commentaire">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ADuCommentaire}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                </Border>
             </StackPanel>
         </Border>
     </DataTemplate>

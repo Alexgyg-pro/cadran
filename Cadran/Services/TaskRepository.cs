@@ -56,6 +56,12 @@ public class TaskRepository : ITaskRepository
         Changed?.Invoke();
     }
 
+    public void DefinirCommentaire(Guid id, string? commentaire)
+    {
+        TrouverOuThrow(id).Commentaire = commentaire;
+        Changed?.Invoke();
+    }
+
     public void DefinirStatut(Guid id, Statut statut)
     {
         if (statut == Statut.Archive)

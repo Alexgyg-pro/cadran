@@ -8,4 +8,5 @@ public class TaskNode
     public Quadrant? Quadrant { get; set; }
     public Statut Statut { get; set; } = Statut.AFaire;
     public DateTime? DateEcheance { get; set; }
+    public string? Commentaire { get; set; }
 }

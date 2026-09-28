@@ -16,6 +16,20 @@ public class TaskRepositoryTests
     }
 
     [Fact]
+    public void DefinirCommentaire_MetAJourLeCommentaireEtDeclencheChanged()
+    {
+        var repo = new TaskRepository();
+        var tache = repo.AjouterTacheRacine("Tâche");
+        var compteur = 0;
+        repo.Changed += () => compteur++;
+
+        repo.DefinirCommentaire(tache.Id, "**Important** : _voir_ le client avant vendredi.");
+
+        Assert.Equal("**Important** : _voir_ le client avant vendredi.", repo.Taches.Single(t => t.Id == tache.Id).Commentaire);
+        Assert.Equal(1, compteur);
+    }
+
+    [Fact]
     public void DefinirStatutFait_CascadeVersLesDescendants()
     {
         var repo = new TaskRepository();

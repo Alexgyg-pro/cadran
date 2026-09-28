@@ -1,7 +1,9 @@
+using System.Windows;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Cadran.Models;
+using Cadran.Views;
 
 namespace Cadran.ViewModels;
 
@@ -38,6 +40,8 @@ public class TaskNodeViewModel : ObservableObject
         SupprimerCommand = new RelayCommand(() => _proprietaire.Archiver(Id));
         AnnulerCommand = new RelayCommand(_proprietaire.Annuler);
         RetablirCommand = new RelayCommand(_proprietaire.Retablir);
+        CommentaireCommand = new RelayCommand(() => OuvrirCommentaire(forcerEdition: false), () => !EstLectureSeule);
+        EditerCommentaireCommand = new RelayCommand(() => OuvrirCommentaire(forcerEdition: true), () => !EstLectureSeule);
     }
 
     public TaskNode Modele { get; }
@@ -59,8 +63,10 @@ public class TaskNodeViewModel : ObservableObject
     /// nœud déjà classé) : ni éditable, ni glissable — seules les lignes "vivantes"
     /// (noires) le sont.</summary>
     public bool EstLectureSeule => EstContexte || EstAtenueCommeClasse;
+    public bool EstModifiable => !EstLectureSeule;
     public bool PeutAnnuler => _proprietaire.PeutAnnuler;
     public bool PeutRetablir => _proprietaire.PeutRetablir;
+    public bool ADuCommentaire => !string.IsNullOrWhiteSpace(Modele.Commentaire);
 
     /// <summary>Case à cocher de la ligne : reflète et pilote le statut Fait/À faire.</summary>
     public bool Coche
@@ -123,4 +129,20 @@ public class TaskNodeViewModel : ObservableObject
     public ICommand SupprimerCommand { get; }
     public ICommand AnnulerCommand { get; }
     public ICommand RetablirCommand { get; }
+    public ICommand CommentaireCommand { get; }
+    public ICommand EditerCommentaireCommand { get; }
+
+    private void OuvrirCommentaire(bool forcerEdition)
+    {
+        var demarrerEnEdition = forcerEdition || string.IsNullOrWhiteSpace(Modele.Commentaire);
+        var fenetre = new CommentaireWindow(
+            Titre,
+            Modele.Commentaire,
+            demarrerEnEdition,
+            valeur => _proprietaire.DefinirCommentaire(Id, valeur))
+        {
+            Owner = Application.Current.MainWindow
+        };
+        fenetre.Show();
+    }
 }
