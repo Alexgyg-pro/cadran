@@ -90,13 +90,55 @@ public class TaskRepository : ITaskRepository
         Changed?.Invoke();
     }
 
-    public Quadrant? DefinirQuadrant(Guid id, Quadrant? quadrant)
+    public IReadOnlyDictionary<Guid, Quadrant?> DefinirQuadrant(Guid id, Quadrant? quadrant)
     {
         var node = TrouverOuThrow(id);
-        var ancien = node.Quadrant;
-        node.Quadrant = quadrant;
+        var resultats = new Dictionary<Guid, Quadrant?>();
+
+        if (node.Quadrant != quadrant)
+        {
+            resultats[node.Id] = node.Quadrant;
+            node.Quadrant = quadrant;
+        }
+
+        if (node.ParentId is null)
+        {
+            // Cascade : les sous-tâches actives (non archivées) suivent leur tâche racine.
+            foreach (var enfant in _taches.Where(t => t.ParentId == id && t.Statut != Statut.Archive))
+            {
+                if (enfant.Quadrant != quadrant)
+                {
+                    resultats[enfant.Id] = enfant.Quadrant;
+                    enfant.Quadrant = quadrant;
+                }
+            }
+        }
+
+        if (resultats.Count > 0)
+        {
+            Changed?.Invoke();
+        }
+
+        return resultats;
+    }
+
+    public void RestaurerQuadrants(IReadOnlyDictionary<Guid, Quadrant?> valeurs)
+    {
+        if (valeurs.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var (id, quadrant) in valeurs)
+        {
+            var node = _taches.FirstOrDefault(t => t.Id == id);
+            if (node is not null)
+            {
+                node.Quadrant = quadrant;
+            }
+        }
+
         Changed?.Invoke();
-        return ancien;
     }
 
     public void ArchiverTache(Guid id)

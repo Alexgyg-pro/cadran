@@ -81,9 +81,67 @@ public class TaskRepositoryTests
         var tache = repo.AjouterTacheRacine("Tâche");
         repo.DefinirQuadrant(tache.Id, Quadrant.UrgentImportant);
 
-        var ancien = repo.DefinirQuadrant(tache.Id, Quadrant.NonUrgentNonImportant);
+        var anciens = repo.DefinirQuadrant(tache.Id, Quadrant.NonUrgentNonImportant);
 
-        Assert.Equal(Quadrant.UrgentImportant, ancien);
+        Assert.Equal(Quadrant.UrgentImportant, anciens[tache.Id]);
+    }
+
+    [Fact]
+    public void DefinirQuadrant_SurUneRacine_CascadeVersLesSousTachesActives()
+    {
+        var repo = new TaskRepository();
+        var racine = repo.AjouterTacheRacine("Racine");
+        var enfant1 = repo.AjouterSousTache(racine.Id, "Enfant 1");
+        var enfant2 = repo.AjouterSousTache(racine.Id, "Enfant 2");
+
+        repo.DefinirQuadrant(racine.Id, Quadrant.UrgentImportant);
+
+        Assert.Equal(Quadrant.UrgentImportant, repo.Taches.Single(t => t.Id == racine.Id).Quadrant);
+        Assert.Equal(Quadrant.UrgentImportant, repo.Taches.Single(t => t.Id == enfant1.Id).Quadrant);
+        Assert.Equal(Quadrant.UrgentImportant, repo.Taches.Single(t => t.Id == enfant2.Id).Quadrant);
+    }
+
+    [Fact]
+    public void DefinirQuadrant_SurUneRacine_NeCascadePasVersLesSousTachesArchivees()
+    {
+        var repo = new TaskRepository();
+        var racine = repo.AjouterTacheRacine("Racine");
+        var enfant = repo.AjouterSousTache(racine.Id, "Enfant");
+        repo.DefinirStatut(enfant.Id, Statut.Fait);
+        repo.ArchiverTache(enfant.Id);
+
+        repo.DefinirQuadrant(racine.Id, Quadrant.UrgentImportant);
+
+        Assert.Null(repo.Taches.Single(t => t.Id == enfant.Id).Quadrant);
+    }
+
+    [Fact]
+    public void DefinirQuadrant_SurUneSousTache_NeCascadePasVersLesFreresNiLeParent()
+    {
+        var repo = new TaskRepository();
+        var racine = repo.AjouterTacheRacine("Racine");
+        var enfant1 = repo.AjouterSousTache(racine.Id, "Enfant 1");
+        var enfant2 = repo.AjouterSousTache(racine.Id, "Enfant 2");
+
+        repo.DefinirQuadrant(enfant1.Id, Quadrant.UrgentImportant);
+
+        Assert.Null(repo.Taches.Single(t => t.Id == racine.Id).Quadrant);
+        Assert.Null(repo.Taches.Single(t => t.Id == enfant2.Id).Quadrant);
+    }
+
+    [Fact]
+    public void RestaurerQuadrants_RetablitLesValeursSansCascader()
+    {
+        var repo = new TaskRepository();
+        var racine = repo.AjouterTacheRacine("Racine");
+        var enfant = repo.AjouterSousTache(racine.Id, "Enfant");
+        repo.DefinirQuadrant(racine.Id, Quadrant.UrgentImportant);
+
+        repo.RestaurerQuadrants(new Dictionary<Guid, Quadrant?> { [racine.Id] = null });
+
+        Assert.Null(repo.Taches.Single(t => t.Id == racine.Id).Quadrant);
+        // Pas de cascade : l'enfant, déjà classé par la cascade précédente, n'est pas touché.
+        Assert.Equal(Quadrant.UrgentImportant, repo.Taches.Single(t => t.Id == enfant.Id).Quadrant);
     }
 
     [Fact]

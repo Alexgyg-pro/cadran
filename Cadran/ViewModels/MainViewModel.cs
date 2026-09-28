@@ -121,16 +121,18 @@ public class MainViewModel : ObservableObject
 
     internal void Reclassifier(Guid id, Quadrant? quadrant)
     {
-        var ancien = _repo.DefinirQuadrant(id, quadrant);
-        if (ancien == quadrant)
+        var anciens = _repo.DefinirQuadrant(id, quadrant);
+        if (anciens.Count == 0)
         {
             return;
         }
 
+        var nouveaux = anciens.Keys.ToDictionary(k => k, _ => quadrant);
+
         _undo.Enregistrer(new UndoableAction
         {
-            Undo = () => _repo.DefinirQuadrant(id, ancien),
-            Redo = () => _repo.DefinirQuadrant(id, quadrant)
+            Undo = () => _repo.RestaurerQuadrants(anciens),
+            Redo = () => _repo.RestaurerQuadrants(nouveaux)
         });
 
         OnPropertyChanged(nameof(PeutAnnuler));
@@ -180,9 +182,12 @@ public class MainViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Construit la liste plate (avec indentation) d'une section de la ToDoList :
-    /// tous les nœuds ayant le statut demandé, avec leur ancêtre affiché en contexte
-    /// atténué lorsque cet ancêtre n'a pas lui-même ce statut.
+    /// Construit la liste plate (avec indentation) d'une section de la ToDoList.
+    /// Une racine non classée ayant ce statut s'affiche normalement, avec ses
+    /// sous-tâches de même statut (classées ou non — une sous-tâche classée reste
+    /// visible mais atténuée, en référence vers sa cellule). Une racine classée, elle,
+    /// disparaît de la ToDoList — sauf si au moins une sous-tâche de ce statut a encore
+    /// besoin d'elle comme ancrage visuel, auquel cas elle s'affiche en contexte atténué.
     /// </summary>
     private List<TaskNodeViewModel> ConstruireSection(Statut statutSection)
     {
@@ -191,28 +196,24 @@ public class MainViewModel : ObservableObject
 
         foreach (var racine in racines)
         {
-            var enfants = _repo.Taches
-                .Where(t => t.ParentId == racine.Id && t.Statut != Statut.Archive)
+            var enfantsSection = _repo.Taches
+                .Where(t => t.ParentId == racine.Id && t.Statut == statutSection)
                 .ToList();
 
-            if (racine.Statut == statutSection)
+            if (racine.Statut == statutSection && racine.Quadrant is null)
             {
-                resultat.Add(new TaskNodeViewModel(racine, 0, estContexte: false, this));
-                foreach (var enfant in enfants.Where(e => e.Statut == statutSection))
+                resultat.Add(new TaskNodeViewModel(racine, 0, estContexte: false, this, grisageClassementActif: true));
+                foreach (var enfant in enfantsSection)
                 {
-                    resultat.Add(new TaskNodeViewModel(enfant, 1, estContexte: false, this));
+                    resultat.Add(new TaskNodeViewModel(enfant, 1, estContexte: false, this, grisageClassementActif: true));
                 }
             }
-            else
+            else if (enfantsSection.Count > 0)
             {
-                var enfantsSection = enfants.Where(e => e.Statut == statutSection).ToList();
-                if (enfantsSection.Count > 0)
+                resultat.Add(new TaskNodeViewModel(racine, 0, estContexte: true, this));
+                foreach (var enfant in enfantsSection)
                 {
-                    resultat.Add(new TaskNodeViewModel(racine, 0, estContexte: true, this));
-                    foreach (var enfant in enfantsSection)
-                    {
-                        resultat.Add(new TaskNodeViewModel(enfant, 1, estContexte: false, this));
-                    }
+                    resultat.Add(new TaskNodeViewModel(enfant, 1, estContexte: false, this, grisageClassementActif: true));
                 }
             }
         }

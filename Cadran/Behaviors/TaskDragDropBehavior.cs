@@ -96,7 +96,7 @@ public static class TaskDragDropBehavior
             return;
         }
 
-        if (element.DataContext is not TaskNodeViewModel vm || vm.EstContexte)
+        if (element.DataContext is not TaskNodeViewModel vm || vm.EstLectureSeule)
         {
             return;
         }

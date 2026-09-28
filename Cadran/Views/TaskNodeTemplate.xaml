@@ -49,7 +49,7 @@
             <Border.Style>
                 <Style TargetType="Border">
                     <Style.Triggers>
-                        <DataTrigger Binding="{Binding EstClasse}" Value="True">
+                        <DataTrigger Binding="{Binding EstAtenueCommeClasse}" Value="True">
                             <Setter Property="Opacity" Value="0.55"/>
                         </DataTrigger>
                         <DataTrigger Binding="{Binding EstContexte}" Value="True">
@@ -64,7 +64,7 @@
                     <CheckBox.Style>
                         <Style TargetType="CheckBox">
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding EstContexte}" Value="True">
+                                <DataTrigger Binding="{Binding EstLectureSeule}" Value="True">
                                     <Setter Property="Visibility" Value="Collapsed"/>
                                 </DataTrigger>
                             </Style.Triggers>
@@ -84,8 +84,10 @@
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding EstContexte}" Value="True">
                                     <Setter Property="FontStyle" Value="Italic"/>
-                                    <Setter Property="IsReadOnly" Value="True"/>
                                     <Setter Property="Foreground" Value="Gray"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding EstLectureSeule}" Value="True">
+                                    <Setter Property="IsReadOnly" Value="True"/>
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
@@ -97,7 +99,7 @@
                     <DatePicker.Style>
                         <Style TargetType="DatePicker">
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding EstContexte}" Value="True">
+                                <DataTrigger Binding="{Binding EstLectureSeule}" Value="True">
                                     <Setter Property="Visibility" Value="Collapsed"/>
                                 </DataTrigger>
                             </Style.Triggers>

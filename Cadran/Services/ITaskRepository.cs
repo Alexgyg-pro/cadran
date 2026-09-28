@@ -17,7 +17,20 @@ public interface ITaskRepository
     void DefinirEcheance(Guid id, DateTime? echeance);
 
     void DefinirStatut(Guid id, Statut statut);
-    Quadrant? DefinirQuadrant(Guid id, Quadrant? quadrant);
+
+    /// <summary>
+    /// Classe le nœud dans <paramref name="quadrant"/>. Si le nœud est une tâche racine,
+    /// ses sous-tâches actives (non archivées) suivent automatiquement le même classement.
+    /// Retourne, pour chaque nœud effectivement modifié, sa valeur de Quadrant précédente
+    /// (utilisé pour construire l'annulation).
+    /// </summary>
+    IReadOnlyDictionary<Guid, Quadrant?> DefinirQuadrant(Guid id, Quadrant? quadrant);
+
+    /// <summary>
+    /// Restaure directement les valeurs de Quadrant fournies, sans cascade. Réservé à
+    /// l'annulation/rétablissement d'un DefinirQuadrant précédent.
+    /// </summary>
+    void RestaurerQuadrants(IReadOnlyDictionary<Guid, Quadrant?> valeurs);
 
     void ArchiverTache(Guid id);
     void ViderCorbeille();

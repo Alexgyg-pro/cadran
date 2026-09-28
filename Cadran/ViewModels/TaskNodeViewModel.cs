@@ -7,19 +7,29 @@ namespace Cadran.ViewModels;
 
 /// <summary>
 /// Représente une ligne affichée (dans la ToDoList ou dans une cellule de quadrant).
-/// EstContexte = ligne d'ancêtre affichée atténuée, non interactive, pour resituer un
-/// nœud dont le parent n'appartient pas à la même section/cellule.
+/// EstContexte = ligne d'ancêtre (ou de racine) affichée atténuée, non interactive,
+/// uniquement pour resituer visuellement un nœud qui, lui, appartient bien à cette
+/// section/cellule. grisageClassementActif n'est vrai que pour les lignes de la
+/// ToDoList : un nœud classé y reste visible mais atténué et non interactif (sa copie
+/// "vivante" est dans sa cellule) ; dans sa propre cellule, il reste normal.
 /// </summary>
 public class TaskNodeViewModel : ObservableObject
 {
     private readonly MainViewModel _proprietaire;
+    private readonly bool _grisageClassementActif;
 
-    public TaskNodeViewModel(TaskNode modele, int niveauIndentation, bool estContexte, MainViewModel proprietaire)
+    public TaskNodeViewModel(
+        TaskNode modele,
+        int niveauIndentation,
+        bool estContexte,
+        MainViewModel proprietaire,
+        bool grisageClassementActif = false)
     {
         Modele = modele;
         NiveauIndentation = niveauIndentation;
         EstContexte = estContexte;
         _proprietaire = proprietaire;
+        _grisageClassementActif = grisageClassementActif;
 
         MarquerFaitCommand = new RelayCommand(() => _proprietaire.ChangerStatut(Id, Statut.Fait));
         MarquerAFaireCommand = new RelayCommand(() => _proprietaire.ChangerStatut(Id, Statut.AFaire));
@@ -40,6 +50,15 @@ public class TaskNodeViewModel : ObservableObject
     public Quadrant? Quadrant => Modele.Quadrant;
     public bool EstClasse => Modele.Quadrant is not null;
     public bool EstFait => Modele.Statut == Statut.Fait;
+
+    /// <summary>Nœud classé montré comme simple référence dans la ToDoList (sa version
+    /// vivante est ailleurs, dans sa cellule).</summary>
+    public bool EstAtenueCommeClasse => _grisageClassementActif && EstClasse;
+
+    /// <summary>Ligne non interactive (contexte d'ancêtre/de racine, ou référence à un
+    /// nœud déjà classé) : ni éditable, ni glissable — seules les lignes "vivantes"
+    /// (noires) le sont.</summary>
+    public bool EstLectureSeule => EstContexte || EstAtenueCommeClasse;
     public bool PeutAnnuler => _proprietaire.PeutAnnuler;
     public bool PeutRetablir => _proprietaire.PeutRetablir;
 
