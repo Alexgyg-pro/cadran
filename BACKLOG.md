@@ -33,24 +33,30 @@ supprime le conflit avec le drag à la source.
 
 ---
 
+## Terminé
+
 ### US-004 — Commentaire par tâche (markdown)
 
-**Priorité :** à définir
+**Statut :** Fait (2026-09-28)
 
 En tant qu'utilisateur, je veux pouvoir attacher une note détaillée à
 chaque tâche ou sous-tâche, mise en forme en markdown.
 
-**Critères d'acceptation (à affiner) :**
-- Double-clic sur une tâche/sous-tâche "vivante" (noire) → modale affichant
-  son commentaire (rendu markdown).
-- Le menu contextuel permet d'éditer ce commentaire (saisie markdown brute).
+**Livré :**
+- Double-clic sur une tâche/sous-tâche "vivante" (noire) → fenêtre en
+  aperçu (rendu markdown) si un commentaire existe déjà, sinon
+  directement en édition.
+- Menu contextuel "Commentaire…" → toujours en édition (saisie markdown
+  brute).
+- Bascule Aperçu/Modifier dans la fenêtre ; sauvegarde automatique à la
+  perte de focus, comme pour le titre.
+- Rendu markdown minimal maison (titres, gras, italique, listes à
+  puces), sans dépendance externe.
 - Nouveau champ `Commentaire` (string?) sur TaskNode, persisté en JSON.
-- Une tâche sans commentaire n'affiche aucun indicateur superflu (ou un
-  indicateur discret à définir) dans les listes/cellules.
+- Pastille discrète dans les lignes ayant un commentaire ; rien
+  n'apparaît sinon.
 
 ---
-
-## Terminé
 
 ### US-005 — Écran "Comprendre la matrice d'Eisenhower"
 
