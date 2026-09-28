@@ -27,24 +27,39 @@ imposants dans la barre d'outils.
 **Statut :** Fait (2026-09-28)
 
 En tant qu'utilisateur, quand je déplace une tâche racine vers un quadrant,
-je veux que ses sous-tâches actives la suivent automatiquement, et que la
-ToDoList ne montre plus une tâche qui "vit" désormais entièrement dans sa
-cellule.
+je veux que ses sous-tâches actives la suivent automatiquement, en gardant
+leur hiérarchie, et que la ToDoList ne montre plus une tâche qui "vit"
+désormais entièrement dans sa cellule.
+
+**Principe retenu (clarifié avec le PO, métaphore du tableau à post-it) :**
+une tâche et ses sous-tâches "voyagent ensemble" normalement, sans laisser
+de trace, tant qu'elles finissent au même endroit (même quadrant, ou toutes
+non classées). Le grisé/l'ancrage atténué n'intervient que lors d'un vrai
+*split* : racine et sous-tâche séparées entre la ToDoList et une cellule,
+ou entre deux cellules différentes.
 
 **Livré :**
 - Classer une tâche racine (drag ou "Déplacer vers…") classe aussi ses
   sous-tâches actives (non archivées) dans le même quadrant.
-- Une tâche racine classée disparaît de la ToDoList si elle n'a plus de
-  sous-tâche non classée à "porter" visuellement ; sinon elle reste en
-  ancrage atténué, non interactif.
-- Une sous-tâche classée reste visible, atténuée, sous sa racine dans la
-  ToDoList (référence vers sa cellule).
-- Une tâche classée s'affiche normalement (non atténuée) dans sa propre
-  cellule — correction d'un bug de grisage à tort.
-- Règle unifiée : seules les lignes "vivantes" (ni contexte d'ancêtre, ni
-  référence à une tâche déjà classée ailleurs) sont éditables et
-  glissables.
-- Undo/Redo correct sur les changements en cascade (restauration groupée).
+- Une tâche racine classée disparaît entièrement de la ToDoList si elle
+  n'a plus de sous-tâche *séparée* d'elle ; sinon elle reste en ancrage
+  atténué, non interactif, pour resituer cette sous-tâche.
+- Une sous-tâche classée dans le même quadrant que sa racine n'apparaît
+  plus du tout dans la ToDoList (voyage avec elle, pas de fantôme) ; une
+  sous-tâche séparée de sa racine reste visible, atténuée (référence).
+- Dans les cellules : une racine et ses sous-tâches classées ensemble
+  s'affichent hiérarchisées (racine puis sous-tâches indentées), plus une
+  tâche classée ne s'atténue plus à tort dans sa propre cellule.
+- Règle unifiée : seules les lignes "vivantes" sont éditables et
+  glissables. Undo/Redo correct sur les changements en cascade.
+
+**Bugs corrigés en cours de route :**
+- Hiérarchie cassée dans les cellules : une racine et sa sous-tâche
+  classées ensemble s'affichaient à plat, côte à côte, au lieu d'être
+  indentées.
+- "Supprimer (archiver)" plantait l'application sur une tâche pas encore
+  "Fait" (exception non interceptée). Corrigé + filet de sécurité global
+  contre toute exception imprévue.
 
 ---
 
