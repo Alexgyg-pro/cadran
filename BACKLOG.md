@@ -10,7 +10,64 @@ récemment achevées en premier).
 
 ## À faire
 
-_Rien en attente pour l'instant._
+### US-010 — Édition immédiate du titre à la création d'une tâche
+
+**Priorité :** à définir
+
+En tant qu'utilisateur, je veux que le titre d'une tâche fraîchement
+créée soit immédiatement éditable, sans avoir à passer par "Renommer…"
+dans le menu contextuel.
+
+**Contexte :** le bouton "+" crée une tâche titrée "Nouvelle tâche" (ou
+"Nouvelle sous-tâche" pour "Nouvelle sous-tâche…" du menu contextuel),
+mais n'active pas son mode édition.
+
+**Piste :** faire démarrer la ligne nouvellement créée directement en
+édition (TaskNodeViewModel.EstEnEdition = true dès sa construction),
+avec le focus + sélection automatique déjà gérés par
+EditionTitreBehavior. Point délicat : les TaskNodeViewModel sont
+reconstruits à chaque rafraîchissement (pas d'état qui survit d'une
+instance à l'autre) — il faudra un moyen pour MainViewModel de retenir
+"quelle tâche vient d'être créée, doit démarrer en édition" (ex : un Id
+mémorisé, consommé une seule fois au rafraîchissement suivant).
+
+---
+
+### US-011 — Entrée doit valider le renommage
+
+**Priorité :** à définir
+
+En tant qu'utilisateur, je veux qu'appuyer sur Entrée après avoir
+renommé une tâche valide la saisie, pas seulement le fait de cliquer
+ailleurs.
+
+**⚠️ À vérifier avant de développer :** EditionTitreBehavior gère déjà
+Entrée (elle appelle Keyboard.ClearFocus(), ce qui déclenche la perte de
+focus et donc la validation) — voir
+Cadran/Behaviors/EditionTitreBehavior.cs. Sur le papier, ça devrait déjà
+fonctionner. Soit c'est un bug réel à isoler (peut-être un cas précis où
+ça ne se déclenche pas), soit un test à refaire pour confirmer que ça
+marche déjà. À clarifier avec le PO en priorité, avant d'écrire du code.
+
+---
+
+### US-012 — Raccourcis clavier étendus
+
+**Priorité :** à définir
+
+En tant qu'utilisateur, je veux pouvoir piloter largement l'application
+au clavier, au-delà de Ctrl+Z/Ctrl+Y (seuls raccourcis actuels), pour un
+usage plus rapide sans dépendre de la souris.
+
+**Chantier à cadrer avant de développer :** l'application n'a aujourd'hui
+aucune notion de "tâche sélectionnée" (tout passe par clic direct sur
+une ligne précise) — un usage massif de raccourcis clavier suppose
+probablement d'introduire cette notion (navigation Haut/Bas, sélection
+visible) avant même de câbler les actions. À définir avec le PO :
+quelles actions au clavier (nouvelle tâche, renommer, marquer fait,
+archiver, supprimer, naviguer entre tâches, entre quadrants…), quelles
+touches, et si une sélection persistante est acceptable dans l'esprit
+sobre de l'application (CLAUDE.md).
 
 ---
 
