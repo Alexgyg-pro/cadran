@@ -16,6 +16,27 @@ _Rien en attente pour l'instant._
 
 ## Terminé
 
+### US-006 — Différencier Archiver de Supprimer, voir le contenu de la corbeille
+
+**Statut :** Fait (2026-09-29)
+
+En tant qu'utilisateur, je veux distinguer archiver une tâche terminée dont
+je veux garder la trace, et supprimer une tâche créée par erreur ; et je
+veux pouvoir voir le contenu de l'archive et agir dessus, pas seulement la
+vider en bloc.
+
+**Livré :**
+- "Archiver" (sur une tâche "Fait") : inchangé, archivage doux.
+- "Supprimer…" (nouveau, sur n'importe quelle tâche vivante) :
+  suppression définitive immédiate, avec confirmation — pour une erreur,
+  pas pour une tâche terminée normalement.
+- Le bouton "Vider la corbeille" devient "Corbeille (n)" et ouvre une
+  fenêtre listant les tâches archivées ; clic droit sur chacune pour la
+  restaurer (retour à "Fait") ou la supprimer définitivement ; l'action
+  groupée "Vider la corbeille" y reste disponible.
+
+---
+
 ### US-003 — Renommer une tâche depuis le menu contextuel
 
 **Statut :** Fait (2026-09-28)
