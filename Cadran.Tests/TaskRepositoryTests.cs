@@ -209,6 +209,47 @@ public class TaskRepositoryTests
     }
 
     [Fact]
+    public void RestaurerDepuisArchive_SurUneTacheNonArchivee_Leve()
+    {
+        var repo = new TaskRepository();
+        var tache = repo.AjouterTacheRacine("Tâche");
+
+        Assert.Throws<InvalidOperationException>(() => repo.RestaurerDepuisArchive(tache.Id));
+    }
+
+    [Fact]
+    public void RestaurerDepuisArchive_RemetLaTacheEtSesDescendantsAFait()
+    {
+        var repo = new TaskRepository();
+        var racine = repo.AjouterTacheRacine("Racine");
+        var enfant = repo.AjouterSousTache(racine.Id, "Enfant");
+        repo.DefinirStatut(racine.Id, Statut.Fait);
+        repo.ArchiverTache(racine.Id);
+
+        repo.RestaurerDepuisArchive(racine.Id);
+
+        Assert.Equal(Statut.Fait, repo.Taches.Single(t => t.Id == racine.Id).Statut);
+        Assert.Equal(Statut.Fait, repo.Taches.Single(t => t.Id == enfant.Id).Statut);
+    }
+
+    [Fact]
+    public void SupprimerDefinitivement_SupprimeLaTacheEtSesDescendantsQuelQueSoitLeStatut()
+    {
+        var repo = new TaskRepository();
+        var racine = repo.AjouterTacheRacine("Racine");
+        var enfant = repo.AjouterSousTache(racine.Id, "Enfant");
+        var autre = repo.AjouterTacheRacine("Autre tâche");
+
+        // Ni la racine ni l'enfant ne sont "Fait" : ArchiverTache serait refusé ici,
+        // mais SupprimerDefinitivement doit fonctionner quel que soit le statut.
+        repo.SupprimerDefinitivement(racine.Id);
+
+        Assert.DoesNotContain(repo.Taches, t => t.Id == racine.Id);
+        Assert.DoesNotContain(repo.Taches, t => t.Id == enfant.Id);
+        Assert.Contains(repo.Taches, t => t.Id == autre.Id);
+    }
+
+    [Fact]
     public void Changed_EstDeclencheSurMutationMaisPasAuChargement()
     {
         var repo = new TaskRepository();

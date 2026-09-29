@@ -34,5 +34,14 @@ public interface ITaskRepository
     void RestaurerQuadrants(IReadOnlyDictionary<Guid, Quadrant?> valeurs);
 
     void ArchiverTache(Guid id);
+
+    /// <summary>Restaure une tâche archivée (et ses descendants archivés) vers "Fait".</summary>
+    void RestaurerDepuisArchive(Guid id);
+
+    /// <summary>Supprime définitivement un nœud et ses descendants, quel que soit leur
+    /// statut. Utilisé pour corriger une erreur (tâche jamais censée exister) et pour
+    /// purger un élément individuel de la corbeille.</summary>
+    void SupprimerDefinitivement(Guid id);
+
     void ViderCorbeille();
 }

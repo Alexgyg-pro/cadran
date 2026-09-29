@@ -1,0 +1,50 @@
+<Window x:Class="Cadran.Views.CorbeilleWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:Cadran.ViewModels"
+        xmlns:conv="clr-namespace:Cadran.Converters"
+        Title="Corbeille" Height="480" Width="480" MinHeight="300" MinWidth="360"
+        WindowStartupLocation="CenterOwner">
+    <Window.Resources>
+        <conv:IndentationToMarginConverter x:Key="IndentConverter"/>
+
+        <DataTemplate DataType="{x:Type vm:ElementArchiveViewModel}">
+            <Border Padding="4,3" Margin="{Binding NiveauIndentation, Converter={StaticResource IndentConverter}}">
+                <Border.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="Restaurer" Command="{Binding RestaurerCommand}"/>
+                        <MenuItem Header="Supprimer définitivement" Command="{Binding SupprimerCommand}"/>
+                    </ContextMenu>
+                </Border.ContextMenu>
+                <TextBlock Text="{Binding Titre}"/>
+            </Border>
+        </DataTemplate>
+    </Window.Resources>
+
+    <DockPanel Margin="16">
+        <TextBlock DockPanel.Dock="Top" Text="Corbeille" FontSize="18" FontWeight="Bold" Margin="0,0,0,4"/>
+        <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="Gray" FontStyle="Italic" Margin="0,0,0,12"
+                   Text="Clic droit sur une tâche pour la restaurer ou la supprimer définitivement."/>
+
+        <Button DockPanel.Dock="Bottom" Content="Vider la corbeille" Padding="8,3"
+                HorizontalAlignment="Left" Margin="0,12,0,0"
+                Command="{Binding ViderCorbeilleCommand}"/>
+
+        <TextBlock DockPanel.Dock="Top" Text="La corbeille est vide." Foreground="Gray" Margin="0,8,0,0">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding ArchiveEstVide}" Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding TachesArchivees}"/>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

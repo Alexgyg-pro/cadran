@@ -60,6 +60,7 @@ public class MainViewModel : ObservableObject
 
     public ObservableCollection<TaskNodeViewModel> TachesAFaire { get; } = new();
     public ObservableCollection<TaskNodeViewModel> TachesFaites { get; } = new();
+    public ObservableCollection<ElementArchiveViewModel> TachesArchivees { get; } = new();
 
     public QuadrantCellViewModel CelluleUrgentImportant { get; }
     public QuadrantCellViewModel CelluleNonUrgentImportant { get; }
@@ -73,6 +74,10 @@ public class MainViewModel : ObservableObject
 
     public bool PeutAnnuler => _undo.PeutAnnuler;
     public bool PeutRetablir => _undo.PeutRetablir;
+    public bool ArchiveEstVide => TachesArchivees.Count == 0;
+
+    public string TexteBoutonCorbeille =>
+        TachesArchivees.Count > 0 ? $"Corbeille ({TachesArchivees.Count})" : "Corbeille";
 
     public bool EstEnregistre
     {
@@ -120,6 +125,24 @@ public class MainViewModel : ObservableObject
     internal void NouvelleSousTache(Guid parentId) => _repo.AjouterSousTache(parentId, "Nouvelle sous-tâche");
 
     internal void Archiver(Guid id) => _repo.ArchiverTache(id);
+
+    internal void Restaurer(Guid id) => _repo.RestaurerDepuisArchive(id);
+
+    /// <summary>Suppression définitive et immédiate (pas d'archivage), avec
+    /// confirmation — pour corriger une erreur, contrairement à Archiver.</summary>
+    internal void Supprimer(Guid id)
+    {
+        var reponse = MessageBox.Show(
+            "Supprimer définitivement cette tâche ? Cette action est irréversible.",
+            "Supprimer",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+
+        if (reponse == MessageBoxResult.Yes)
+        {
+            _repo.SupprimerDefinitivement(id);
+        }
+    }
 
     internal void Reclassifier(Guid id, Quadrant? quadrant)
     {
@@ -173,6 +196,7 @@ public class MainViewModel : ObservableObject
     {
         TachesAFaire.ReplaceAvec(ConstruireSection(Statut.AFaire));
         TachesFaites.ReplaceAvec(ConstruireSection(Statut.Fait));
+        TachesArchivees.ReplaceAvec(ConstruireArchive());
 
         CelluleUrgentImportant.Items.ReplaceAvec(ConstruireCellule(Quadrant.UrgentImportant));
         CelluleNonUrgentImportant.Items.ReplaceAvec(ConstruireCellule(Quadrant.NonUrgentImportant));
@@ -181,7 +205,45 @@ public class MainViewModel : ObservableObject
 
         OnPropertyChanged(nameof(PeutAnnuler));
         OnPropertyChanged(nameof(PeutRetablir));
+        OnPropertyChanged(nameof(ArchiveEstVide));
+        OnPropertyChanged(nameof(TexteBoutonCorbeille));
     }
+
+    /// <summary>
+    /// Liste plate des tâches archivées pour la fenêtre Corbeille : une racine archivée
+    /// suivie de ses enfants archivés indentés dessous ; une sous-tâche archivée dont la
+    /// racine ne l'est pas (encore) s'affiche à plat, pour ne pas la perdre de vue.
+    /// </summary>
+    private List<ElementArchiveViewModel> ConstruireArchive()
+    {
+        var archives = _repo.Taches.Where(t => t.Statut == Statut.Archive).ToList();
+        var idsArchives = archives.Select(t => t.Id).ToHashSet();
+        var resultat = new List<ElementArchiveViewModel>();
+
+        foreach (var racine in archives.Where(t => t.ParentId is null))
+        {
+            resultat.Add(CreerElementArchive(racine, 0));
+            foreach (var enfant in archives.Where(t => t.ParentId == racine.Id))
+            {
+                resultat.Add(CreerElementArchive(enfant, 1));
+            }
+        }
+
+        foreach (var enfant in archives.Where(t => t.ParentId is Guid parentId && !idsArchives.Contains(parentId)))
+        {
+            resultat.Add(CreerElementArchive(enfant, 0));
+        }
+
+        return resultat;
+    }
+
+    private ElementArchiveViewModel CreerElementArchive(TaskNode noeud, int niveau) => new()
+    {
+        Titre = noeud.Titre,
+        NiveauIndentation = niveau,
+        RestaurerCommand = new RelayCommand(() => Restaurer(noeud.Id)),
+        SupprimerCommand = new RelayCommand(() => Supprimer(noeud.Id))
+    };
 
     /// <summary>
     /// Une tâche et sa sous-tâche "voyagent ensemble" quand elles finissent classées

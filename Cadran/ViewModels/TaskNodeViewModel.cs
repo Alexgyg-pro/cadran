@@ -37,7 +37,8 @@ public class TaskNodeViewModel : ObservableObject
         MarquerAFaireCommand = new RelayCommand(() => _proprietaire.ChangerStatut(Id, Statut.AFaire));
         DeplacerVersCommand = new RelayCommand<Quadrant?>(q => _proprietaire.Reclassifier(Id, q));
         NouvelleSousTacheCommand = new RelayCommand(() => _proprietaire.NouvelleSousTache(Id));
-        SupprimerCommand = new RelayCommand(() => _proprietaire.Archiver(Id));
+        ArchiverCommand = new RelayCommand(() => _proprietaire.Archiver(Id));
+        SupprimerCommand = new RelayCommand(() => _proprietaire.Supprimer(Id));
         AnnulerCommand = new RelayCommand(_proprietaire.Annuler);
         RetablirCommand = new RelayCommand(_proprietaire.Retablir);
         CommentaireCommand = new RelayCommand(() => OuvrirCommentaire(forcerEdition: false), () => !EstLectureSeule);
@@ -65,6 +66,8 @@ public class TaskNodeViewModel : ObservableObject
     /// (noires) le sont.</summary>
     public bool EstLectureSeule => EstContexte || EstAtenueCommeClasse;
     public bool EstModifiable => !EstLectureSeule;
+    public bool PeutArchiver => EstModifiable && EstFait;
+    public bool PeutSupprimer => EstModifiable;
     public bool PeutAnnuler => _proprietaire.PeutAnnuler;
     public bool PeutRetablir => _proprietaire.PeutRetablir;
     public bool ADuCommentaire => !string.IsNullOrWhiteSpace(Modele.Commentaire);
@@ -140,6 +143,7 @@ public class TaskNodeViewModel : ObservableObject
     public ICommand MarquerAFaireCommand { get; }
     public ICommand DeplacerVersCommand { get; }
     public ICommand NouvelleSousTacheCommand { get; }
+    public ICommand ArchiverCommand { get; }
     public ICommand SupprimerCommand { get; }
     public ICommand AnnulerCommand { get; }
     public ICommand RetablirCommand { get; }

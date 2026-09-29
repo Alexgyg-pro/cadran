@@ -164,6 +164,38 @@ public class TaskRepository : ITaskRepository
         Changed?.Invoke();
     }
 
+    public void RestaurerDepuisArchive(Guid id)
+    {
+        var node = TrouverOuThrow(id);
+        if (node.Statut != Statut.Archive)
+        {
+            throw new InvalidOperationException("Seule une tâche archivée peut être restaurée.");
+        }
+
+        node.Statut = Statut.Fait;
+        foreach (var descendant in ObtenirDescendants(id).ToList())
+        {
+            if (descendant.Statut == Statut.Archive)
+            {
+                descendant.Statut = Statut.Fait;
+            }
+        }
+
+        Changed?.Invoke();
+    }
+
+    public void SupprimerDefinitivement(Guid id)
+    {
+        var aSupprimer = new HashSet<Guid> { TrouverOuThrow(id).Id };
+        foreach (var descendant in ObtenirDescendants(id))
+        {
+            aSupprimer.Add(descendant.Id);
+        }
+
+        _taches.RemoveAll(t => aSupprimer.Contains(t.Id));
+        Changed?.Invoke();
+    }
+
     public void ViderCorbeille()
     {
         var aSupprimer = _taches
