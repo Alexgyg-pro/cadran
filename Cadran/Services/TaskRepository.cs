@@ -23,7 +23,7 @@ public class TaskRepository : ITaskRepository
 
     public TaskNode AjouterTacheRacine(string titre)
     {
-        var node = new TaskNode { Titre = titre };
+        var node = new TaskNode { Titre = titre, Ordre = ProchainOrdre() };
         _taches.Add(node);
         Changed?.Invoke();
         return node;
@@ -38,11 +38,60 @@ public class TaskRepository : ITaskRepository
                 "Profondeur maximale atteinte : une sous-tâche ne peut pas avoir de sous-tâche.");
         }
 
-        var node = new TaskNode { Titre = titre, ParentId = parentId };
+        var node = new TaskNode { Titre = titre, ParentId = parentId, Ordre = ProchainOrdre() };
         _taches.Add(node);
         Changed?.Invoke();
         return node;
     }
+
+    /// <summary>
+    /// Déplace <paramref name="idDeplace"/> juste avant ou juste après
+    /// <paramref name="idCible"/>, au sein de leur fratrie commune (même ParentId). Ne
+    /// fait rien si les deux nœuds n'ont pas le même parent : le réordonnancement ne
+    /// modifie jamais la hiérarchie, seulement la séquence au sein d'une même fratrie.
+    /// </summary>
+    public void Reordonner(Guid idDeplace, Guid idCible, bool avant)
+    {
+        var deplace = TrouverOuThrow(idDeplace);
+        var cible = TrouverOuThrow(idCible);
+
+        if (deplace.Id == cible.Id || deplace.ParentId != cible.ParentId)
+        {
+            return;
+        }
+
+        var freres = _taches
+            .Where(t => t.ParentId == cible.ParentId && t.Statut != Statut.Archive && t.Id != deplace.Id)
+            .OrderBy(t => t.Ordre)
+            .ToList();
+
+        var indexCible = freres.FindIndex(t => t.Id == cible.Id);
+        double? ordreAvant;
+        double? ordreApres;
+
+        if (avant)
+        {
+            ordreApres = cible.Ordre;
+            ordreAvant = indexCible > 0 ? freres[indexCible - 1].Ordre : null;
+        }
+        else
+        {
+            ordreAvant = cible.Ordre;
+            ordreApres = indexCible < freres.Count - 1 ? freres[indexCible + 1].Ordre : null;
+        }
+
+        deplace.Ordre = (ordreAvant, ordreApres) switch
+        {
+            (double a, double b) => (a + b) / 2,
+            (double a, null) => a + 1,
+            (null, double b) => b - 1,
+            _ => 0
+        };
+
+        Changed?.Invoke();
+    }
+
+    private double ProchainOrdre() => _taches.Count == 0 ? 0 : _taches.Max(t => t.Ordre) + 1024;
 
     public void RenommerTache(Guid id, string titre)
     {

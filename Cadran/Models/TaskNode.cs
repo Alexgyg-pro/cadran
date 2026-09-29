@@ -9,4 +9,8 @@ public class TaskNode
     public Statut Statut { get; set; } = Statut.AFaire;
     public DateTime? DateEcheance { get; set; }
     public string? Commentaire { get; set; }
+
+    /// <summary>Ordre d'affichage manuel parmi ses frères (même ParentId). Un double
+    /// permet d'insérer entre deux valeurs existantes (moyenne) sans renuméroter.</summary>
+    public double Ordre { get; set; }
 }

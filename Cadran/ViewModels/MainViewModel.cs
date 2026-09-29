@@ -128,6 +128,8 @@ public class MainViewModel : ObservableObject
 
     internal void Restaurer(Guid id) => _repo.RestaurerDepuisArchive(id);
 
+    internal void Reordonner(Guid idDeplace, Guid idCible, bool avant) => _repo.Reordonner(idDeplace, idCible, avant);
+
     /// <summary>Suppression définitive et immédiate (pas d'archivage), avec
     /// confirmation — pour corriger une erreur, contrairement à Archiver.</summary>
     internal void Supprimer(Guid id)
@@ -265,12 +267,13 @@ public class MainViewModel : ObservableObject
     private List<TaskNodeViewModel> ConstruireSection(Statut statutSection)
     {
         var resultat = new List<TaskNodeViewModel>();
-        var racines = _repo.Taches.Where(t => t.ParentId is null && t.Statut != Statut.Archive);
+        var racines = _repo.Taches.Where(t => t.ParentId is null && t.Statut != Statut.Archive).OrderBy(t => t.Ordre);
 
         foreach (var racine in racines)
         {
             var enfantsSepares = _repo.Taches
                 .Where(t => t.ParentId == racine.Id && t.Statut == statutSection && !VoyagentEnsemble(racine, t))
+                .OrderBy(t => t.Ordre)
                 .ToList();
 
             if (racine.Statut == statutSection && racine.Quadrant is null)
@@ -304,12 +307,13 @@ public class MainViewModel : ObservableObject
     private List<TaskNodeViewModel> ConstruireCellule(Quadrant quadrant)
     {
         var resultat = new List<TaskNodeViewModel>();
-        var racines = _repo.Taches.Where(t => t.ParentId is null && t.Statut != Statut.Archive);
+        var racines = _repo.Taches.Where(t => t.ParentId is null && t.Statut != Statut.Archive).OrderBy(t => t.Ordre);
 
         foreach (var racine in racines)
         {
             var enfantsIci = _repo.Taches
                 .Where(t => t.ParentId == racine.Id && t.Statut != Statut.Archive && t.Quadrant == quadrant)
+                .OrderBy(t => t.Ordre)
                 .ToList();
 
             if (racine.Quadrant == quadrant)

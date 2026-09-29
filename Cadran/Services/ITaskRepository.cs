@@ -13,6 +13,10 @@ public interface ITaskRepository
     TaskNode AjouterTacheRacine(string titre);
     TaskNode AjouterSousTache(Guid parentId, string titre);
 
+    /// <summary>Déplace idDeplace juste avant/après idCible, au sein de leur fratrie
+    /// commune (même ParentId) ; ne fait rien sinon.</summary>
+    void Reordonner(Guid idDeplace, Guid idCible, bool avant);
+
     void RenommerTache(Guid id, string titre);
     void DefinirEcheance(Guid id, DateTime? echeance);
     void DefinirCommentaire(Guid id, string? commentaire);

@@ -7,6 +7,10 @@
 
     <conv:IndentationToMarginConverter x:Key="IndentConverter"/>
 
+    <!-- Police des étiquettes (titres de tâche) uniquement — changer cette seule valeur
+         pour revenir à la police système par défaut ou essayer autre chose. -->
+    <FontFamily x:Key="PoliceEtiquette">Segoe Script</FontFamily>
+
     <DataTemplate DataType="{x:Type vm:TaskNodeViewModel}">
         <DataTemplate.Resources>
             <!-- Partagé entre le Border et le TextBox du titre : un TextBox affiche par
@@ -36,6 +40,7 @@
                           Command="{Binding NouvelleSousTacheCommand}"
                           IsEnabled="{Binding EstRacine}"/>
                 <MenuItem Header="Commentaire…" Command="{Binding EditerCommentaireCommand}" IsEnabled="{Binding EstModifiable}"/>
+                <MenuItem Header="Échéance…" Command="{Binding ModifierEcheanceCommand}" IsEnabled="{Binding EstModifiable}"/>
                 <Separator/>
                 <MenuItem Header="Marquer fait" Command="{Binding MarquerFaitCommand}"/>
                 <MenuItem Header="Repasser à faire" Command="{Binding MarquerAFaireCommand}"/>
@@ -48,7 +53,8 @@
                 Margin="{Binding NiveauIndentation, Converter={StaticResource IndentConverter}}"
                 Background="Transparent"
                 ContextMenu="{StaticResource MenuContextuelTache}"
-                behaviors:TaskDragDropBehavior.IsDragSource="True">
+                behaviors:TaskDragDropBehavior.IsDragSource="True"
+                behaviors:TaskDragDropBehavior.IsRowDropTarget="True">
             <Border.InputBindings>
                 <MouseBinding Gesture="LeftDoubleClick" Command="{Binding CommentaireCommand}"/>
             </Border.InputBindings>
@@ -66,19 +72,8 @@
             </Border.Style>
 
             <StackPanel Orientation="Horizontal">
-                <CheckBox IsChecked="{Binding Coche}" VerticalAlignment="Center" Margin="0,0,6,0">
-                    <CheckBox.Style>
-                        <Style TargetType="CheckBox">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding EstLectureSeule}" Value="True">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </CheckBox.Style>
-                </CheckBox>
-
-                <TextBlock Text="{Binding Titre}" MinWidth="120" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Titre}" MinWidth="120" VerticalAlignment="Center"
+                           FontFamily="{StaticResource PoliceEtiquette}" FontSize="16">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
                             <Style.Triggers>
@@ -114,13 +109,33 @@
                     </TextBox.Style>
                 </TextBox>
 
+                <TextBlock Text="{Binding TexteEcheance}" FontSize="11" Foreground="Gray"
+                           VerticalAlignment="Center" Margin="8,0,0,0">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding AUneEcheance}" Value="True"/>
+                                        <Condition Binding="{Binding EstEnEditionEcheance}" Value="False"/>
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
                 <DatePicker SelectedDate="{Binding DateEcheance}" Width="112" Margin="8,0,0,0"
-                            VerticalAlignment="Center">
+                            VerticalAlignment="Center"
+                            behaviors:EditionEcheanceBehavior.Actif="True">
                     <DatePicker.Style>
                         <Style TargetType="DatePicker">
+                            <Setter Property="Visibility" Value="Collapsed"/>
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding EstLectureSeule}" Value="True">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                <DataTrigger Binding="{Binding EstEnEditionEcheance}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>

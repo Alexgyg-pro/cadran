@@ -250,6 +250,61 @@ public class TaskRepositoryTests
     }
 
     [Fact]
+    public void AjouterTacheRacine_AssigneUnOrdreCroissant()
+    {
+        var repo = new TaskRepository();
+        var premiere = repo.AjouterTacheRacine("Première");
+        var seconde = repo.AjouterTacheRacine("Seconde");
+
+        Assert.True(seconde.Ordre > premiere.Ordre);
+    }
+
+    [Fact]
+    public void Reordonner_PlaceLeNoeudAvantLaCible()
+    {
+        var repo = new TaskRepository();
+        var a = repo.AjouterTacheRacine("A");
+        var b = repo.AjouterTacheRacine("B");
+        var c = repo.AjouterTacheRacine("C");
+
+        // Ordre initial : A, B, C. On déplace C juste avant B → A, C, B.
+        repo.Reordonner(c.Id, b.Id, avant: true);
+
+        var ordonnes = repo.Taches.OrderBy(t => t.Ordre).Select(t => t.Titre).ToList();
+        Assert.Equal(new[] { "A", "C", "B" }, ordonnes);
+    }
+
+    [Fact]
+    public void Reordonner_PlaceLeNoeudApresLaCible()
+    {
+        var repo = new TaskRepository();
+        var a = repo.AjouterTacheRacine("A");
+        var b = repo.AjouterTacheRacine("B");
+        var c = repo.AjouterTacheRacine("C");
+
+        // Ordre initial : A, B, C. On déplace A juste après B → B, A, C.
+        repo.Reordonner(a.Id, b.Id, avant: false);
+
+        var ordonnes = repo.Taches.OrderBy(t => t.Ordre).Select(t => t.Titre).ToList();
+        Assert.Equal(new[] { "B", "A", "C" }, ordonnes);
+    }
+
+    [Fact]
+    public void Reordonner_EntreDeuxParentsDifferents_NeFaitRien()
+    {
+        var repo = new TaskRepository();
+        var racine1 = repo.AjouterTacheRacine("Racine 1");
+        var racine2 = repo.AjouterTacheRacine("Racine 2");
+        var enfant1 = repo.AjouterSousTache(racine1.Id, "Enfant 1");
+        var enfant2 = repo.AjouterSousTache(racine2.Id, "Enfant 2");
+        var ordreInitial = enfant1.Ordre;
+
+        repo.Reordonner(enfant1.Id, enfant2.Id, avant: true);
+
+        Assert.Equal(ordreInitial, repo.Taches.Single(t => t.Id == enfant1.Id).Ordre);
+    }
+
+    [Fact]
     public void Changed_EstDeclencheSurMutationMaisPasAuChargement()
     {
         var repo = new TaskRepository();

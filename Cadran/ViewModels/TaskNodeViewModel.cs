@@ -44,6 +44,7 @@ public class TaskNodeViewModel : ObservableObject
         CommentaireCommand = new RelayCommand(() => OuvrirCommentaire(forcerEdition: false), () => !EstLectureSeule);
         EditerCommentaireCommand = new RelayCommand(() => OuvrirCommentaire(forcerEdition: true), () => !EstLectureSeule);
         RenommerCommand = new RelayCommand(() => EstEnEdition = true, () => !EstLectureSeule);
+        ModifierEcheanceCommand = new RelayCommand(() => EstEnEditionEcheance = true, () => !EstLectureSeule);
     }
 
     public TaskNode Modele { get; }
@@ -85,29 +86,22 @@ public class TaskNodeViewModel : ObservableObject
     /// <summary>Appelé par le comportement d'édition à la perte de focus du TextBox.</summary>
     public void TerminerEdition() => EstEnEdition = false;
 
-    /// <summary>Case à cocher de la ligne : reflète et pilote le statut Fait/À faire.</summary>
-    public bool Coche
+    private bool _estEnEditionEcheance;
+
+    /// <summary>Bascule l'affichage de l'échéance entre texte (par défaut) et DatePicker
+    /// (édition, déclenchée par "Échéance…" dans le menu contextuel).</summary>
+    public bool EstEnEditionEcheance
     {
-        get => EstFait;
-        set
-        {
-            if (value == EstFait)
-            {
-                return;
-            }
-
-            if (value)
-            {
-                _proprietaire.ChangerStatut(Id, Statut.Fait);
-            }
-            else
-            {
-                _proprietaire.ChangerStatut(Id, Statut.AFaire);
-            }
-
-            OnPropertyChanged();
-        }
+        get => _estEnEditionEcheance;
+        set => SetProperty(ref _estEnEditionEcheance, value);
     }
+
+    /// <summary>Appelé par le comportement d'édition à la perte de focus du DatePicker,
+    /// ou dès qu'une date est choisie dans le calendrier.</summary>
+    public void TerminerEditionEcheance() => EstEnEditionEcheance = false;
+
+    public bool AUneEcheance => Modele.DateEcheance is not null;
+    public string TexteEcheance => Modele.DateEcheance?.ToString("dd/MM/yyyy") ?? string.Empty;
 
     public string Titre
     {
@@ -136,6 +130,8 @@ public class TaskNodeViewModel : ObservableObject
 
             _proprietaire.DefinirEcheance(Id, value);
             OnPropertyChanged();
+            OnPropertyChanged(nameof(AUneEcheance));
+            OnPropertyChanged(nameof(TexteEcheance));
         }
     }
 
@@ -150,6 +146,24 @@ public class TaskNodeViewModel : ObservableObject
     public ICommand CommentaireCommand { get; }
     public ICommand EditerCommentaireCommand { get; }
     public ICommand RenommerCommand { get; }
+    public ICommand ModifierEcheanceCommand { get; }
+
+    /// <summary>
+    /// Appelé par le comportement de glisser-déposer quand une tâche est déposée
+    /// précisément sur cette ligne : reclasse la tâche déposée dans le quadrant de la
+    /// cellule ambiante (null si la ligne est dans la ToDoList), puis la positionne
+    /// juste avant/après cette ligne au sein de sa fratrie.
+    /// </summary>
+    internal void RecevoirDepot(Guid idDepose, bool avant, Quadrant? quadrantCible)
+    {
+        if (idDepose == Id)
+        {
+            return;
+        }
+
+        _proprietaire.Reclassifier(idDepose, quadrantCible);
+        _proprietaire.Reordonner(idDepose, Id, avant);
+    }
 
     private void OuvrirCommentaire(bool forcerEdition)
     {

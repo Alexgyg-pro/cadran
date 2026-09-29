@@ -3,7 +3,9 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using Cadran.Models;
 using Cadran.ViewModels;
+using Cadran.Views;
 
 namespace Cadran.Behaviors;
 
@@ -34,6 +36,17 @@ public static class TaskDragDropBehavior
 
     public static void SetIsDropTarget(DependencyObject element, bool value) => element.SetValue(IsDropTargetProperty, value);
     public static bool GetIsDropTarget(DependencyObject element) => (bool)element.GetValue(IsDropTargetProperty);
+
+    /// <summary>Dépôt précis sur une ligne de tâche : reclasse (selon la cellule/liste
+    /// ambiante) et positionne juste avant/après cette ligne. Priment sur IsDropTarget
+    /// du conteneur englobant (l'évènement Drop ne bubble plus une fois traité ici).</summary>
+    public static readonly DependencyProperty IsRowDropTargetProperty =
+        DependencyProperty.RegisterAttached(
+            "IsRowDropTarget", typeof(bool), typeof(TaskDragDropBehavior),
+            new PropertyMetadata(false, OnIsRowDropTargetChanged));
+
+    public static void SetIsRowDropTarget(DependencyObject element, bool value) => element.SetValue(IsRowDropTargetProperty, value);
+    public static bool GetIsRowDropTarget(DependencyObject element) => (bool)element.GetValue(IsRowDropTargetProperty);
 
     private static void OnIsDragSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
@@ -138,11 +151,81 @@ public static class TaskDragDropBehavior
             return;
         }
 
-        if (e.Data.GetData(FormatId) is Guid id && element.DataContext is QuadrantCellViewModel celluleVm)
+        if (e.Data.GetData(FormatId) is Guid id)
         {
-            celluleVm.ReclassifierCommand?.Execute(id);
+            if (element.DataContext is QuadrantCellViewModel celluleVm)
+            {
+                celluleVm.ReclassifierCommand?.Execute(id);
+            }
+            else if (element.DataContext is MainViewModel mainVm)
+            {
+                // Dépôt dans la ToDoList (hors d'une ligne précise) : retire le classement.
+                mainVm.Reclassifier(id, null);
+            }
         }
 
         e.Handled = true;
+    }
+
+    private static void OnIsRowDropTargetChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not UIElement element)
+        {
+            return;
+        }
+
+        if ((bool)e.NewValue)
+        {
+            element.AllowDrop = true;
+            element.DragOver += Row_DragOver;
+            element.Drop += Row_Drop;
+        }
+        else
+        {
+            element.AllowDrop = false;
+            element.DragOver -= Row_DragOver;
+            element.Drop -= Row_Drop;
+        }
+    }
+
+    private static void Row_DragOver(object sender, DragEventArgs e)
+    {
+        e.Effects = e.Data.GetDataPresent(FormatId) ? DragDropEffects.Move : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private static void Row_Drop(object sender, DragEventArgs e)
+    {
+        if (sender is not FrameworkElement element || !e.Data.GetDataPresent(FormatId))
+        {
+            return;
+        }
+
+        if (e.Data.GetData(FormatId) is Guid idDepose && element.DataContext is TaskNodeViewModel cibleVm)
+        {
+            var avant = e.GetPosition(element).Y < element.ActualHeight / 2;
+            var celluleAncetre = TrouverAncetre<QuadrantCellView>(element);
+            var quadrantCible = celluleAncetre?.DataContext is QuadrantCellViewModel cellVm ? cellVm.Quadrant : (Quadrant?)null;
+
+            cibleVm.RecevoirDepot(idDepose, avant, quadrantCible);
+        }
+
+        e.Handled = true;
+    }
+
+    private static T? TrouverAncetre<T>(DependencyObject element) where T : DependencyObject
+    {
+        var courant = VisualTreeHelper.GetParent(element);
+        while (courant is not null)
+        {
+            if (courant is T trouve)
+            {
+                return trouve;
+            }
+
+            courant = VisualTreeHelper.GetParent(courant);
+        }
+
+        return null;
     }
 }
