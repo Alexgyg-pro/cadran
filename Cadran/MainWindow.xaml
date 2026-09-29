@@ -48,9 +48,14 @@
             <views:ToDoListView Grid.Row="0" Grid.RowSpan="2" Grid.Column="2"/>
         </Grid>
 
-        <StatusBar Grid.Row="2">
-            <StatusBarItem>
-                <TextBlock Text="{Binding TexteStatut}">
+        <Border Grid.Row="2" Background="#F0F0F0" BorderBrush="#D0D0D0" BorderThickness="0,1,0,0" Padding="8,3">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" Text="{Binding TexteStatut}">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
                             <Setter Property="Foreground" Value="#2E7D32"/>
@@ -62,12 +67,10 @@
                         </Style>
                     </TextBlock.Style>
                 </TextBlock>
-            </StatusBarItem>
-            <Separator/>
-            <StatusBarItem>
-                <TextBlock Foreground="Gray" FontSize="11"
-                           Text="Double-clic : commentaire  ·  Clic droit : menu  ·  Glisser-déposer : classer, déplacer, réordonner"/>
-            </StatusBarItem>
-        </StatusBar>
+
+                <TextBlock Grid.Column="1" Text="{Binding TexteAide}" Foreground="Gray" FontSize="11"
+                           HorizontalAlignment="Right"/>
+            </Grid>
+        </Border>
     </Grid>
 </Window>

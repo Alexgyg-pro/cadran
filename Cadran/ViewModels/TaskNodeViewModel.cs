@@ -69,6 +69,12 @@ public class TaskNodeViewModel : ObservableObject
     public bool EstModifiable => !EstLectureSeule;
     public bool PeutArchiver => EstModifiable && EstFait;
     public bool PeutSupprimer => EstModifiable;
+
+    /// <summary>Vide sur une ligne non modifiable (contexte/référence) : AideSurvolBehavior
+    /// n'affiche rien dans ce cas, ces lignes n'étant pas vraiment interactives.</summary>
+    public string TexteAideSurvol => EstModifiable
+        ? "Double-clic : commentaire  ·  Clic droit : menu  ·  Glisser-déposer : classer, déplacer, réordonner"
+        : string.Empty;
     public bool PeutAnnuler => _proprietaire.PeutAnnuler;
     public bool PeutRetablir => _proprietaire.PeutRetablir;
     public bool ADuCommentaire => !string.IsNullOrWhiteSpace(Modele.Commentaire);

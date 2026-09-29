@@ -6,8 +6,10 @@
             behaviors:TaskDragDropBehavior.IsDropTarget="True">
         <DockPanel>
             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
-                <Button Content="+ Nouvelle tâche" Command="{Binding NouvelleTacheCommand}" Padding="6,3" Margin="0,0,6,0"/>
-                <Button Content="{Binding TexteBoutonArchive}" Click="BoutonArchive_Click" Padding="6,3"/>
+                <Button Content="+" Command="{Binding NouvelleTacheCommand}" Padding="10,2" FontSize="18" FontWeight="Bold"
+                        Margin="0,0,6,0" behaviors:AideSurvolBehavior.Texte="Ajouter une tâche"/>
+                <Button Content="{Binding TexteBoutonArchive}" Click="BoutonArchive_Click" Padding="6,3"
+                        behaviors:AideSurvolBehavior.Texte="Accéder aux archives"/>
             </StackPanel>
 
             <Grid>

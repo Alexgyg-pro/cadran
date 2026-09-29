@@ -93,6 +93,16 @@ public class MainViewModel : ObservableObject
 
     public string TexteStatut => EstEnregistre ? "Enregistré" : "Modifications non enregistrées…";
 
+    private string _texteAide = string.Empty;
+
+    /// <summary>Texte d'aide affiché à droite de la barre d'état tant que la souris
+    /// survole un élément porteur d'AideSurvolBehavior.Texte.</summary>
+    public string TexteAide
+    {
+        get => _texteAide;
+        set => SetProperty(ref _texteAide, value);
+    }
+
     /// <summary>Sauvegarde synchrone immédiate, utilisée à la fermeture de l'application.</summary>
     public void SauvegarderImmediatement()
     {

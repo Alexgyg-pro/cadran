@@ -54,7 +54,8 @@
                 Background="Transparent"
                 ContextMenu="{StaticResource MenuContextuelTache}"
                 behaviors:TaskDragDropBehavior.IsDragSource="True"
-                behaviors:TaskDragDropBehavior.IsRowDropTarget="True">
+                behaviors:TaskDragDropBehavior.IsRowDropTarget="True"
+                behaviors:AideSurvolBehavior.Texte="{Binding TexteAideSurvol}">
             <Border.InputBindings>
                 <MouseBinding Gesture="LeftDoubleClick" Command="{Binding CommentaireCommand}"/>
             </Border.InputBindings>
