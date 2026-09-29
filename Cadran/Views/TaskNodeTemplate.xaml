@@ -62,11 +62,11 @@
             <Border.Style>
                 <Style TargetType="Border">
                     <Style.Triggers>
-                        <DataTrigger Binding="{Binding EstAtenueCommeClasse}" Value="True">
-                            <Setter Property="Opacity" Value="0.55"/>
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding EstContexte}" Value="True">
-                            <Setter Property="Opacity" Value="0.45"/>
+                        <!-- Même grisé, que ce soit une ligne de contexte (ancêtre non
+                             classé) ou une référence à une tâche déjà classée ailleurs :
+                             une seule valeur intermédiaire, pas deux gris différents. -->
+                        <DataTrigger Binding="{Binding EstLectureSeule}" Value="True">
+                            <Setter Property="Opacity" Value="0.5"/>
                         </DataTrigger>
                         <DataTrigger Binding="{Binding EstModifiable}" Value="True">
                             <Setter Property="Cursor" Value="Hand"/>
@@ -83,10 +83,6 @@
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding EstFait}" Value="True">
                                     <Setter Property="TextDecorations" Value="Strikethrough"/>
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding EstContexte}" Value="True">
-                                    <Setter Property="FontStyle" Value="Italic"/>
-                                    <Setter Property="Foreground" Value="Gray"/>
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding EstEnEdition}" Value="True">
                                     <Setter Property="Visibility" Value="Collapsed"/>
