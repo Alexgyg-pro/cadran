@@ -40,8 +40,8 @@ public interface ITaskRepository
 
     /// <summary>Supprime définitivement un nœud et ses descendants, quel que soit leur
     /// statut. Utilisé pour corriger une erreur (tâche jamais censée exister) et pour
-    /// purger un élément individuel de la corbeille.</summary>
+    /// purger un élément individuel de l'archive.</summary>
     void SupprimerDefinitivement(Guid id);
 
-    void ViderCorbeille();
+    void ViderArchive();
 }

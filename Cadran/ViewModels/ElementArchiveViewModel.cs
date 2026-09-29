@@ -3,7 +3,7 @@ using System.Windows.Input;
 namespace Cadran.ViewModels;
 
 /// <summary>
-/// Ligne affichée dans la fenêtre "Corbeille" : volontairement distincte de
+/// Ligne affichée dans la fenêtre "Archive" : volontairement distincte de
 /// TaskNodeViewModel, dont la plupart des commandes (classement, sous-tâches,
 /// commentaire…) n'ont pas de sens pour une tâche archivée.
 /// </summary>

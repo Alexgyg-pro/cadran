@@ -2,9 +2,9 @@ using System.Windows;
 
 namespace Cadran.Views;
 
-public partial class CorbeilleWindow : Window
+public partial class ArchiveWindow : Window
 {
-    public CorbeilleWindow()
+    public ArchiveWindow()
     {
         InitializeComponent();
     }

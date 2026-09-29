@@ -196,7 +196,7 @@ public class TaskRepository : ITaskRepository
         Changed?.Invoke();
     }
 
-    public void ViderCorbeille()
+    public void ViderArchive()
     {
         var aSupprimer = _taches
             .Where(t => t.Statut == Statut.Archive)

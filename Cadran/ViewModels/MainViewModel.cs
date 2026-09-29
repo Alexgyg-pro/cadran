@@ -50,7 +50,7 @@ public class MainViewModel : ObservableObject
         }
 
         NouvelleTacheCommand = new RelayCommand(() => _repo.AjouterTacheRacine("Nouvelle tâche"));
-        ViderCorbeilleCommand = new RelayCommand(ViderCorbeille);
+        ViderArchiveCommand = new RelayCommand(ViderArchive);
         AnnulerCommand = new RelayCommand(Annuler);
         RetablirCommand = new RelayCommand(Retablir);
 
@@ -68,7 +68,7 @@ public class MainViewModel : ObservableObject
     public QuadrantCellViewModel CelluleNonUrgentNonImportant { get; }
 
     public ICommand NouvelleTacheCommand { get; }
-    public ICommand ViderCorbeilleCommand { get; }
+    public ICommand ViderArchiveCommand { get; }
     public ICommand AnnulerCommand { get; }
     public ICommand RetablirCommand { get; }
 
@@ -76,8 +76,8 @@ public class MainViewModel : ObservableObject
     public bool PeutRetablir => _undo.PeutRetablir;
     public bool ArchiveEstVide => TachesArchivees.Count == 0;
 
-    public string TexteBoutonCorbeille =>
-        TachesArchivees.Count > 0 ? $"Corbeille ({TachesArchivees.Count})" : "Corbeille";
+    public string TexteBoutonArchive =>
+        TachesArchivees.Count > 0 ? $"Archive ({TachesArchivees.Count})" : "Archive";
 
     public bool EstEnregistre
     {
@@ -178,17 +178,17 @@ public class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(PeutRetablir));
     }
 
-    private void ViderCorbeille()
+    private void ViderArchive()
     {
         var reponse = MessageBox.Show(
             "Supprimer définitivement toutes les tâches archivées ? Cette action est irréversible.",
-            "Vider la corbeille",
+            "Vider l'archive",
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning);
 
         if (reponse == MessageBoxResult.Yes)
         {
-            _repo.ViderCorbeille();
+            _repo.ViderArchive();
         }
     }
 
@@ -206,11 +206,11 @@ public class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(PeutAnnuler));
         OnPropertyChanged(nameof(PeutRetablir));
         OnPropertyChanged(nameof(ArchiveEstVide));
-        OnPropertyChanged(nameof(TexteBoutonCorbeille));
+        OnPropertyChanged(nameof(TexteBoutonArchive));
     }
 
     /// <summary>
-    /// Liste plate des tâches archivées pour la fenêtre Corbeille : une racine archivée
+    /// Liste plate des tâches archivées pour la fenêtre Archive : une racine archivée
     /// suivie de ses enfants archivés indentés dessous ; une sous-tâche archivée dont la
     /// racine ne l'est pas (encore) s'affiche à plat, pour ne pas la perdre de vue.
     /// </summary>

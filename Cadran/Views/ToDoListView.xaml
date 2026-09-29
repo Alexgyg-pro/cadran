@@ -5,7 +5,7 @@
         <DockPanel>
             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
                 <Button Content="+ Nouvelle tâche" Command="{Binding NouvelleTacheCommand}" Padding="6,3" Margin="0,0,6,0"/>
-                <Button Content="{Binding TexteBoutonCorbeille}" Click="BoutonCorbeille_Click" Padding="6,3"/>
+                <Button Content="{Binding TexteBoutonArchive}" Click="BoutonArchive_Click" Padding="6,3"/>
             </StackPanel>
 
             <Grid>

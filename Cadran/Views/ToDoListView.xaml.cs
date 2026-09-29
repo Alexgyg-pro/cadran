@@ -10,8 +10,8 @@ public partial class ToDoListView : UserControl
         InitializeComponent();
     }
 
-    private void BoutonCorbeille_Click(object sender, RoutedEventArgs e)
+    private void BoutonArchive_Click(object sender, RoutedEventArgs e)
     {
-        new CorbeilleWindow { DataContext = DataContext, Owner = Window.GetWindow(this) }.Show();
+        new ArchiveWindow { DataContext = DataContext, Owner = Window.GetWindow(this) }.Show();
     }
 }

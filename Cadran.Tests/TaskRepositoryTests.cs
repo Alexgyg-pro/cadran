@@ -191,7 +191,7 @@ public class TaskRepositoryTests
     }
 
     [Fact]
-    public void ViderCorbeille_SupprimeDefinitivementLesTachesArchivees()
+    public void ViderArchive_SupprimeDefinitivementLesTachesArchivees()
     {
         var repo = new TaskRepository();
         var racine = repo.AjouterTacheRacine("Racine");
@@ -201,7 +201,7 @@ public class TaskRepositoryTests
         repo.DefinirStatut(racine.Id, Statut.Fait);
         repo.ArchiverTache(racine.Id);
 
-        repo.ViderCorbeille();
+        repo.ViderArchive();
 
         Assert.DoesNotContain(repo.Taches, t => t.Id == racine.Id);
         Assert.DoesNotContain(repo.Taches, t => t.Id == enfant.Id);
