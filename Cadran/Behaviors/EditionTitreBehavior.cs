@@ -8,9 +8,15 @@ namespace Cadran.Behaviors;
 
 /// <summary>
 /// Comportement attaché au TextBox d'édition du titre : prend le focus et sélectionne
-/// tout dès qu'il devient visible, valide sur Entrée (perte de focus volontaire),
-/// annule la saisie en cours sur Échap, et prévient le ViewModel (TerminerEdition) à la
-/// perte de focus pour qu'il repasse en affichage normal (TextBlock).
+/// tout dès qu'il devient visible, valide sur Entrée, annule la saisie en cours sur
+/// Échap, et prévient le ViewModel (TerminerEdition) à la perte de focus pour qu'il
+/// repasse en affichage normal (TextBlock).
+///
+/// Entrée/Échap valident explicitement (UpdateSource + TerminerEdition) plutôt que de
+/// compter sur Keyboard.ClearFocus() + l'évènement LostFocus : ClearFocus() ne retire
+/// que le focus CLAVIER (le curseur de texte arrête de clignoter), pas le focus LOGIQUE
+/// WPF qu'écoutent à la fois LostFocus et la liaison Text (UpdateSourceTrigger=LostFocus)
+/// — résultat, rien ne se validait tant qu'on ne cliquait pas ailleurs pour de vrai.
 /// </summary>
 public static class EditionTitreBehavior
 {
@@ -74,7 +80,7 @@ public static class EditionTitreBehavior
 
         if (e.Key == Key.Enter)
         {
-            Keyboard.ClearFocus();
+            Valider(textBox);
             e.Handled = true;
         }
         else if (e.Key == Key.Escape)
@@ -84,8 +90,22 @@ public static class EditionTitreBehavior
                 textBox.Text = vm.Titre;
             }
 
-            Keyboard.ClearFocus();
+            Valider(textBox);
             e.Handled = true;
         }
+    }
+
+    private static void Valider(TextBox textBox)
+    {
+        // Pousse la saisie vers le ViewModel nous-mêmes : ne dépend plus de l'évènement
+        // LostFocus (focus logique), qui ne se déclenche pas de façon fiable ici.
+        textBox.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
+
+        if (textBox.DataContext is TaskNodeViewModel vm)
+        {
+            vm.TerminerEdition();
+        }
+
+        Keyboard.ClearFocus();
     }
 }
