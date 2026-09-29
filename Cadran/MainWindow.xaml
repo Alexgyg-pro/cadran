@@ -21,7 +21,7 @@
         </Grid.RowDefinitions>
 
         <ToolBar Grid.Row="0" HorizontalAlignment="Right">
-            <Button Padding="4" Click="BoutonAide_Click" ToolTip="Aide" Cursor="Hand">
+            <Button Padding="4" Click="BoutonAide_Click" ToolTip="Aide">
                 <Border Width="18" Height="18" CornerRadius="9" Background="#5B6B7A">
                     <TextBlock Text="?" Foreground="White" FontWeight="Bold" FontSize="12"
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -62,6 +62,11 @@
                         </Style>
                     </TextBlock.Style>
                 </TextBlock>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem>
+                <TextBlock Foreground="Gray" FontSize="11"
+                           Text="Double-clic : commentaire  ·  Clic droit : menu  ·  Glisser-déposer : classer, déplacer, réordonner"/>
             </StatusBarItem>
         </StatusBar>
     </Grid>

@@ -7,6 +7,12 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Views/TaskNodeTemplate.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+
+            <!-- Curseur main par défaut sur tout bouton : signale un élément cliquable
+                 sans avoir à le répéter sur chaque nouveau bouton. -->
+            <Style TargetType="Button">
+                <Setter Property="Cursor" Value="Hand"/>
+            </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

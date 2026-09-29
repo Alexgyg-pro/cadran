@@ -67,6 +67,9 @@
                         <DataTrigger Binding="{Binding EstContexte}" Value="True">
                             <Setter Property="Opacity" Value="0.45"/>
                         </DataTrigger>
+                        <DataTrigger Binding="{Binding EstModifiable}" Value="True">
+                            <Setter Property="Cursor" Value="Hand"/>
+                        </DataTrigger>
                     </Style.Triggers>
                 </Style>
             </Border.Style>

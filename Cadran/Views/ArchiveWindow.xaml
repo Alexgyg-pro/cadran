@@ -9,7 +9,7 @@
         <conv:IndentationToMarginConverter x:Key="IndentConverter"/>
 
         <DataTemplate DataType="{x:Type vm:ElementArchiveViewModel}">
-            <Border Padding="4,3" Margin="{Binding NiveauIndentation, Converter={StaticResource IndentConverter}}">
+            <Border Padding="4,3" Margin="{Binding NiveauIndentation, Converter={StaticResource IndentConverter}}" Cursor="Hand">
                 <Border.ContextMenu>
                     <ContextMenu>
                         <MenuItem Header="Restaurer" Command="{Binding RestaurerCommand}"/>
