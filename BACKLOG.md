@@ -29,9 +29,14 @@ que l'application reste compréhensible sans mode d'emploi.
 - Curseur main sur tout ce qui est cliquable : style implicite global
   pour les boutons, plus les lignes de tâche modifiables et les lignes
   de l'archive.
-- Barre d'état : rappel permanent et discret ("Double-clic : commentaire
-  · Clic droit : menu · Glisser-déposer : classer, déplacer,
-  réordonner"), petite police grise.
+- Barre d'état reconstruite (Grid statut/aide, plus de StatusBar) :
+  statut d'enregistrement à gauche, aide contextuelle alignée à droite.
+  L'aide n'apparaît qu'au survol d'un élément concerné — une tâche ou
+  sous-tâche modifiable ("Double-clic : commentaire · Clic droit : menu
+  · Glisser-déposer : classer, déplacer, réordonner"), le bouton "+"
+  ("Ajouter une tâche"), ou le bouton Archive ("Accéder aux archives") —
+  plutôt qu'en permanence.
+- Bouton "+ Nouvelle tâche" réduit à "+", agrandi.
 
 ---
 
