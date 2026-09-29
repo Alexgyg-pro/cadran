@@ -16,6 +16,25 @@ _Rien en attente pour l'instant._
 
 ## Terminé
 
+### US-008 — Curseur main + rappel des interactions en barre d'état
+
+**Statut :** Fait (2026-09-30)
+
+En tant qu'utilisateur (et futur utilisateur externe potentiel), je veux
+un signal visuel qu'un élément est cliquable, et un rappel discret des
+interactions disponibles (double-clic, clic droit, glisser-déposer), pour
+que l'application reste compréhensible sans mode d'emploi.
+
+**Livré :**
+- Curseur main sur tout ce qui est cliquable : style implicite global
+  pour les boutons, plus les lignes de tâche modifiables et les lignes
+  de l'archive.
+- Barre d'état : rappel permanent et discret ("Double-clic : commentaire
+  · Clic droit : menu · Glisser-déposer : classer, déplacer,
+  réordonner"), petite police grise.
+
+---
+
 ### US-007 — Drag inverse, réordonnancement manuel, épuration titre/échéance
 
 **Statut :** Fait (2026-09-30)
