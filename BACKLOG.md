@@ -16,6 +16,23 @@ _Rien en attente pour l'instant._
 
 ## Terminé
 
+### US-009 — Données stockées dans %LOCALAPPDATA% (installation en Program Files)
+
+**Statut :** Fait (2026-09-30)
+
+En tant qu'utilisateur, je veux installer Cadran dans Program Files sans
+que l'application échoue à sauvegarder ses données.
+
+**Contexte :** le fichier de données était écrit à côté de l'exécutable
+— fonctionnait en développement, mais Program Files est protégé en
+écriture pour un utilisateur standard une fois l'exe copié là.
+
+**Livré :** `cadran-data.json` déplacé vers
+`%LOCALAPPDATA%\Cadran\cadran-data.json` (dossier créé automatiquement
+au démarrage), même principe que sur alxBudgetDesktop.
+
+---
+
 ### US-008 — Curseur main + rappel des interactions en barre d'état
 
 **Statut :** Fait (2026-09-30)
