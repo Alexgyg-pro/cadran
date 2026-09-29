@@ -18,9 +18,13 @@ public class JsonPersistenceService : IPersistenceService
 
     public JsonPersistenceService()
     {
-        // En publication single-file, Assembly.Location est vide : on utilise
-        // Environment.ProcessPath pour retrouver le dossier de l'exécutable.
-        var dossier = Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
+        // %LOCALAPPDATA%\Cadran, jamais à côté de l'exécutable : un utilisateur standard
+        // n'a pas le droit d'écrire dans Program Files (Windows bloque ou virtualise
+        // l'écriture), là où l'application peut être installée.
+        var dossier = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Cadran");
+        Directory.CreateDirectory(dossier);
         _cheminFichier = Path.Combine(dossier, NomFichier);
     }
 
