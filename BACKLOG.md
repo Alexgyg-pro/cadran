@@ -16,6 +16,32 @@ _Rien en attente pour l'instant._
 
 ## Terminé
 
+### US-007 — Drag inverse, réordonnancement manuel, épuration titre/échéance
+
+**Statut :** Fait (2026-09-30)
+
+En tant qu'utilisateur, je veux pouvoir glisser une tâche d'un cadran vers
+la ToDoList, changer l'ordre des tâches et sous-tâches, et une interface
+moins chargée visuellement (case à cocher, calendrier).
+
+**Livré :**
+- Glisser-déposer d'une cellule vers la ToDoList : dépose n'importe où
+  dans la ToDoList retire le classement (symétrique du sens existant).
+- Réordonnancement manuel : déposer une tâche précisément sur une autre
+  ligne (pas l'espace vide) la positionne juste avant/après selon la
+  moitié survolée, et reclasse en même temps si besoin. Fonctionne pour
+  les tâches racines et les sous-tâches, au sein d'une même fratrie
+  (pas de changement de hiérarchie).
+- Case à cocher retirée ; "Marquer fait"/"Repasser à faire" restent dans
+  le menu contextuel.
+- Échéance : texte discret (petite police grise) après le titre au lieu
+  d'un calendrier toujours visible ; "Échéance…" dans le menu contextuel
+  bascule vers le calendrier le temps de choisir une date.
+- Titre en police cursive (Segoe Script) et légèrement agrandi, point de
+  bascule unique et commenté pour revenir en arrière facilement.
+
+---
+
 ### US-006 — Différencier Archiver de Supprimer, voir le contenu de l'archive
 
 **Statut :** Fait (2026-09-29)
