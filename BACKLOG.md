@@ -33,30 +33,6 @@ mémorisé, consommé une seule fois au rafraîchissement suivant).
 
 ---
 
-### US-011 — Entrée doit valider le renommage
-
-**Priorité :** à définir
-
-En tant qu'utilisateur, je veux qu'appuyer sur Entrée après avoir
-renommé une tâche valide la saisie, pas seulement le fait de cliquer
-ailleurs.
-
-**Investigation (2026-09-30) :** vérifié sans rien développer.
-EditionTitreBehavior intercepte bien Entrée en amont (PreviewKeyDown,
-e.Handled=true) — le TextBox ne peut matériellement pas l'interpréter
-comme un retour à la ligne (pas d'AcceptsReturn de toute façon). Les
-vraies données du PO (%LOCALAPPDATA%\Cadran\cadran-data.json) ne
-contiennent aucun retour à la ligne ni espace parasite dans les titres,
-et le code ne trim nulle part (rien à tronquer). L'impression du PO
-("le curseur va à la ligne") vient très probablement du rafraîchissement
-visuel de toute la liste juste après la validation (TextBox → TextBlock,
-liste reconstruite), pas d'un vrai retour à la ligne. À reconfirmer à
-l'usage ; si l'impression persiste, regarder du côté d'un éventuel
-scintillement visuel à ce moment précis plutôt que d'un problème de
-données.
-
----
-
 ### US-012 — Raccourcis clavier étendus
 
 **Priorité :** à définir
@@ -78,6 +54,32 @@ sobre de l'application (CLAUDE.md).
 ---
 
 ## Terminé
+
+### US-011 — Entrée doit valider le renommage
+
+**Statut :** Fait (2026-09-30)
+
+En tant qu'utilisateur, je veux qu'appuyer sur Entrée après avoir
+renommé une tâche valide la saisie, pas seulement le fait de cliquer
+ailleurs.
+
+**Investigation :** une première vérification de code laissait penser
+que c'était déjà fonctionnel. Ce n'était pas le cas — retour terrain du
+PO très précis (le curseur de texte disparaît mais la police reste
+celle d'édition, curseur texte au survol tant qu'on n'a pas cliqué
+ailleurs) qui a permis d'identifier la vraie cause.
+
+**Cause :** `Keyboard.ClearFocus()` ne retire que le focus *clavier*
+(d'où le curseur qui arrête de clignoter), pas le focus *logique* WPF
+qu'écoutent `LostFocus` et la liaison `Text`
+(`UpdateSourceTrigger=LostFocus`) — rien ne se validait tant qu'on ne
+cliquait pas ailleurs pour de vrai.
+
+**Livré :** Entrée et Échap valident/annulent désormais explicitement
+(`UpdateSource` sur la liaison + `TerminerEdition`) au lieu de compter
+sur cet évènement.
+
+---
 
 ### US-009 — Données stockées dans %LOCALAPPDATA% (installation en Program Files)
 
