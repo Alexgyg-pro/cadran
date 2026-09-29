@@ -16,7 +16,7 @@ _Rien en attente pour l'instant._
 
 ## Terminé
 
-### US-006 — Différencier Archiver de Supprimer, voir le contenu de la corbeille
+### US-006 — Différencier Archiver de Supprimer, voir le contenu de l'archive
 
 **Statut :** Fait (2026-09-29)
 
@@ -30,10 +30,12 @@ vider en bloc.
 - "Supprimer…" (nouveau, sur n'importe quelle tâche vivante) :
   suppression définitive immédiate, avec confirmation — pour une erreur,
   pas pour une tâche terminée normalement.
-- Le bouton "Vider la corbeille" devient "Corbeille (n)" et ouvre une
-  fenêtre listant les tâches archivées ; clic droit sur chacune pour la
-  restaurer (retour à "Fait") ou la supprimer définitivement ; l'action
-  groupée "Vider la corbeille" y reste disponible.
+- Un bouton "Archive (n)" ouvre une fenêtre dédiée listant les tâches
+  archivées ; clic droit sur chacune pour la restaurer (retour à "Fait")
+  ou la supprimer définitivement ; l'action groupée "Vider l'archive" y
+  reste disponible.
+- Renommé "Corbeille" en "Archive" partout (UI et code), terminologie
+  plus cohérente avec le concept d'archivage.
 
 ---
 
