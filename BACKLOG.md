@@ -41,13 +41,19 @@ En tant qu'utilisateur, je veux qu'appuyer sur Entrée après avoir
 renommé une tâche valide la saisie, pas seulement le fait de cliquer
 ailleurs.
 
-**⚠️ À vérifier avant de développer :** EditionTitreBehavior gère déjà
-Entrée (elle appelle Keyboard.ClearFocus(), ce qui déclenche la perte de
-focus et donc la validation) — voir
-Cadran/Behaviors/EditionTitreBehavior.cs. Sur le papier, ça devrait déjà
-fonctionner. Soit c'est un bug réel à isoler (peut-être un cas précis où
-ça ne se déclenche pas), soit un test à refaire pour confirmer que ça
-marche déjà. À clarifier avec le PO en priorité, avant d'écrire du code.
+**Investigation (2026-09-30) :** vérifié sans rien développer.
+EditionTitreBehavior intercepte bien Entrée en amont (PreviewKeyDown,
+e.Handled=true) — le TextBox ne peut matériellement pas l'interpréter
+comme un retour à la ligne (pas d'AcceptsReturn de toute façon). Les
+vraies données du PO (%LOCALAPPDATA%\Cadran\cadran-data.json) ne
+contiennent aucun retour à la ligne ni espace parasite dans les titres,
+et le code ne trim nulle part (rien à tronquer). L'impression du PO
+("le curseur va à la ligne") vient très probablement du rafraîchissement
+visuel de toute la liste juste après la validation (TextBox → TextBlock,
+liste reconstruite), pas d'un vrai retour à la ligne. À reconfirmer à
+l'usage ; si l'impression persiste, regarder du côté d'un éventuel
+scintillement visuel à ce moment précis plutôt que d'un problème de
+données.
 
 ---
 
