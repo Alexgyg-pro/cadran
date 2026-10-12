@@ -49,7 +49,7 @@ public class MainViewModel : ObservableObject
             });
         }
 
-        NouvelleTacheCommand = new RelayCommand(() => _repo.AjouterTacheRacine("Nouvelle tâche"));
+        NouvelleTacheCommand = new RelayCommand(() => DemarrerEditionDe(_repo.AjouterTacheRacine("Nouvelle tâche").Id));
         ViderArchiveCommand = new RelayCommand(ViderArchive);
         AnnulerCommand = new RelayCommand(Annuler);
         RetablirCommand = new RelayCommand(Retablir);
@@ -132,7 +132,23 @@ public class MainViewModel : ObservableObject
 
     internal void DefinirCommentaire(Guid id, string? commentaire) => _repo.DefinirCommentaire(id, commentaire);
 
-    internal void NouvelleSousTache(Guid parentId) => _repo.AjouterSousTache(parentId, "Nouvelle sous-tâche");
+    internal void NouvelleSousTache(Guid parentId) =>
+        DemarrerEditionDe(_repo.AjouterSousTache(parentId, "Nouvelle sous-tâche").Id);
+
+    /// <summary>
+    /// Fait démarrer la ligne tout juste créée directement en édition de son titre, sans
+    /// avoir à passer par "Renommer…". Les nouvelles tâches sont toujours "À faire" et
+    /// non classées, donc toujours dans TachesAFaire à ce stade — déjà reconstruite au
+    /// moment où on arrive ici, puisque AjouterTacheRacine/AjouterSousTache ont déclenché
+    /// Changed (donc Rafraichir) avant de retourner.
+    /// </summary>
+    private void DemarrerEditionDe(Guid id)
+    {
+        if (TachesAFaire.FirstOrDefault(t => t.Id == id) is TaskNodeViewModel vm)
+        {
+            vm.EstEnEdition = true;
+        }
+    }
 
     internal void Archiver(Guid id) => _repo.ArchiverTache(id);
 
