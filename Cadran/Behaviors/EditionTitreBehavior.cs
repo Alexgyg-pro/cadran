@@ -17,6 +17,11 @@ namespace Cadran.Behaviors;
 /// que le focus CLAVIER (le curseur de texte arrête de clignoter), pas le focus LOGIQUE
 /// WPF qu'écoutent à la fois LostFocus et la liaison Text (UpdateSourceTrigger=LostFocus)
 /// — résultat, rien ne se validait tant qu'on ne cliquait pas ailleurs pour de vrai.
+///
+/// Focus+sélection sont déclenchés à la fois par IsVisibleChanged (ligne déjà existante
+/// qui bascule de TextBlock à TextBox, ex. "Renommer…") et par Loaded (ligne toute
+/// neuve dont le TextBox naît déjà visible — IsVisibleChanged ne se déclenche alors
+/// jamais, puisqu'il n'y a pas de transition caché→visible à observer).
 /// </summary>
 public static class EditionTitreBehavior
 {
@@ -38,12 +43,14 @@ public static class EditionTitreBehavior
         if ((bool)e.NewValue)
         {
             textBox.IsVisibleChanged += TextBox_IsVisibleChanged;
+            textBox.Loaded += TextBox_Loaded;
             textBox.LostFocus += TextBox_LostFocus;
             textBox.PreviewKeyDown += TextBox_PreviewKeyDown;
         }
         else
         {
             textBox.IsVisibleChanged -= TextBox_IsVisibleChanged;
+            textBox.Loaded -= TextBox_Loaded;
             textBox.LostFocus -= TextBox_LostFocus;
             textBox.PreviewKeyDown -= TextBox_PreviewKeyDown;
         }
@@ -51,11 +58,22 @@ public static class EditionTitreBehavior
 
     private static void TextBox_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
-        if (sender is not TextBox textBox || !textBox.IsVisible)
+        if (sender is TextBox textBox && textBox.IsVisible)
         {
-            return;
+            FocusEtSelectionne(textBox);
         }
+    }
 
+    private static void TextBox_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is TextBox { IsVisible: true } textBox)
+        {
+            FocusEtSelectionne(textBox);
+        }
+    }
+
+    private static void FocusEtSelectionne(TextBox textBox)
+    {
         textBox.Dispatcher.BeginInvoke(new Action(() =>
         {
             textBox.Focus();
