@@ -144,12 +144,24 @@
 
                 <Button Width="8" Height="8" Padding="0" BorderThickness="0" Background="Transparent"
                         Margin="6,0,0,0" VerticalAlignment="Center" Cursor="Hand"
-                        ToolTip="Voir/éditer le commentaire" Command="{Binding CommentaireCommand}">
+                        Command="{Binding CommentaireCommand}"
+                        ToolTipService.ShowDuration="60000" ToolTipService.InitialShowDelay="400">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <Ellipse Fill="#5B6B7A"/>
                         </ControlTemplate>
                     </Button.Template>
+                    <Button.ToolTip>
+                        <ToolTip MaxWidth="420" Padding="10">
+                            <StackPanel MaxHeight="400">
+                                <FlowDocumentScrollViewer Document="{Binding DocumentCommentaire}"
+                                                           VerticalScrollBarVisibility="Disabled"
+                                                           HorizontalScrollBarVisibility="Disabled"/>
+                                <Separator Margin="0,6,0,4"/>
+                                <TextBlock Text="Clic : voir/éditer en entier" FontSize="10" Foreground="Gray"/>
+                            </StackPanel>
+                        </ToolTip>
+                    </Button.ToolTip>
                     <Button.Style>
                         <Style TargetType="Button">
                             <Setter Property="Visibility" Value="Collapsed"/>

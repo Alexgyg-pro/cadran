@@ -1,7 +1,9 @@
 using System.Windows;
+using System.Windows.Documents;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Cadran.Markdown;
 using Cadran.Models;
 using Cadran.Views;
 
@@ -78,6 +80,10 @@ public class TaskNodeViewModel : ObservableObject
     public bool PeutAnnuler => _proprietaire.PeutAnnuler;
     public bool PeutRetablir => _proprietaire.PeutRetablir;
     public bool ADuCommentaire => !string.IsNullOrWhiteSpace(Modele.Commentaire);
+
+    /// <summary>Rendu markdown du commentaire, pour la grosse infobulle au survol du
+    /// point de commentaire (même rendu que l'aperçu de CommentaireWindow).</summary>
+    public FlowDocument DocumentCommentaire => MarkdownRenderer.Convertir(Modele.Commentaire);
 
     private bool _estEnEdition;
 
