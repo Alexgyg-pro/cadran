@@ -47,6 +47,14 @@ AjouterTacheRacine/AjouterSousTache déclenchent déjà Rafraichir() avant
 de retourner : MainViewModel retrouve la tâche tout juste créée dans
 TachesAFaire et bascule directement EstEnEdition à true dessus.
 
+**Correctif (même jour) :** le focus/la sélection ne se déclenchaient
+en réalité pas pour une tâche neuve — EditionTitreBehavior ne réagissait
+qu'à IsVisibleChanged, qui suppose une ligne déjà existante basculant de
+caché à visible ("Renommer…"). Un TextBox tout juste créé naît déjà
+visible, donc rien ne se déclenchait. Ajout d'un déclencheur sur Loaded
+(se produit une fois à la création, quelle que soit la visibilité
+initiale) en complément.
+
 ---
 
 ### US-011 — Entrée doit valider le renommage
