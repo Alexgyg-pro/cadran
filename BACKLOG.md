@@ -32,6 +32,25 @@ sobre de l'application (CLAUDE.md).
 
 ## Terminé
 
+### US-013 — Grosse infobulle au survol du point de commentaire
+
+**Statut :** Fait (2026-10-12)
+
+En tant qu'utilisateur, je veux voir le contenu d'un commentaire en
+survolant simplement le point qui le signale, sans avoir à cliquer, pour
+une consultation rapide sans ouvrir la fenêtre dédiée.
+
+**Livré :**
+- Infobulle riche (FlowDocumentScrollViewer, markdown rendu via le même
+  MarkdownRenderer que CommentaireWindow) au survol du point, au lieu
+  d'un texte générique. Le clic garde son comportement actuel.
+- Largeur/hauteur plafonnées, pas de scroll interne (inutilisable dans
+  une infobulle WPF, qui se referme dès que la souris quitte l'élément
+  porteur) — un petit rappel "Clic : voir/éditer en entier" en bas.
+- Durée d'affichage portée à 60 secondes (contre 5 par défaut).
+
+---
+
 ### US-010 — Édition immédiate du titre à la création d'une tâche
 
 **Statut :** Fait (2026-10-12)
