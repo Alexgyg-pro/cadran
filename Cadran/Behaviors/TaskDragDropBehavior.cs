@@ -140,7 +140,10 @@ public static class TaskDragDropBehavior
 
     private static void Element_DragOver(object sender, DragEventArgs e)
     {
-        e.Effects = e.Data.GetDataPresent(FormatId) ? DragDropEffects.Move : DragDropEffects.None;
+        // Vue Routines affichée dans la colonne : on ne dépose rien dessus (sinon une
+        // tâche glissée depuis un cadran serait déclassée sans que la liste le montre).
+        var colonneRoutines = sender is FrameworkElement { DataContext: MainViewModel { EstVueRoutines: true } };
+        e.Effects = e.Data.GetDataPresent(FormatId) && !colonneRoutines ? DragDropEffects.Move : DragDropEffects.None;
         e.Handled = true;
     }
 
@@ -157,7 +160,7 @@ public static class TaskDragDropBehavior
             {
                 celluleVm.ReclassifierCommand?.Execute(id);
             }
-            else if (element.DataContext is MainViewModel mainVm)
+            else if (element.DataContext is MainViewModel { EstVueRoutines: false } mainVm)
             {
                 // Dépôt dans la ToDoList (hors d'une ligne précise) : retire le classement.
                 mainVm.Reclassifier(id, null);

@@ -6,20 +6,23 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Cadran.Models;
 using Cadran.Services;
+using Cadran.Views;
 
 namespace Cadran.ViewModels;
 
 public class MainViewModel : ObservableObject
 {
     private readonly ITaskRepository _repo;
+    private readonly IRoutineRepository _routines;
     private readonly UndoManager _undo;
     private readonly IPersistenceService _persistence;
     private readonly DispatcherTimer _minuteurSauvegarde;
     private bool _estEnregistre = true;
 
-    public MainViewModel(ITaskRepository repo, UndoManager undo, IPersistenceService persistence)
+    public MainViewModel(ITaskRepository repo, IRoutineRepository routines, UndoManager undo, IPersistenceService persistence)
     {
         _repo = repo;
+        _routines = routines;
         _undo = undo;
         _persistence = persistence;
 
@@ -49,28 +52,65 @@ public class MainViewModel : ObservableObject
             });
         }
 
-        NouvelleTacheCommand = new RelayCommand(() => DemarrerEditionDe(_repo.AjouterTacheRacine("Nouvelle tâche").Id));
+        // Le "+" crée une tâche ou une routine selon la vue affichée.
+        AjouterCommand = new RelayCommand(() =>
+        {
+            if (EstVueRoutines)
+            {
+                NouvelleRoutine();
+            }
+            else
+            {
+                DemarrerEditionDe(_repo.AjouterTacheRacine("Nouvelle tâche").Id);
+            }
+        });
+        BasculerVueCommand = new RelayCommand(() => EstVueRoutines = !EstVueRoutines);
         ViderArchiveCommand = new RelayCommand(ViderArchive);
         AnnulerCommand = new RelayCommand(Annuler);
         RetablirCommand = new RelayCommand(Retablir);
 
         _repo.Changed += OnRepoChanged;
+        _routines.Changed += OnRepoChanged;
         Rafraichir();
     }
 
     public ObservableCollection<TaskNodeViewModel> TachesAFaire { get; } = new();
     public ObservableCollection<TaskNodeViewModel> TachesFaites { get; } = new();
     public ObservableCollection<ElementArchiveViewModel> TachesArchivees { get; } = new();
+    public ObservableCollection<RoutineViewModel> Routines { get; } = new();
 
     public QuadrantCellViewModel CelluleUrgentImportant { get; }
     public QuadrantCellViewModel CelluleNonUrgentImportant { get; }
     public QuadrantCellViewModel CelluleUrgentNonImportant { get; }
     public QuadrantCellViewModel CelluleNonUrgentNonImportant { get; }
 
-    public ICommand NouvelleTacheCommand { get; }
+    public ICommand AjouterCommand { get; }
+    public ICommand BasculerVueCommand { get; }
     public ICommand ViderArchiveCommand { get; }
     public ICommand AnnulerCommand { get; }
     public ICommand RetablirCommand { get; }
+
+    private bool _estVueRoutines;
+
+    /// <summary>Colonne de droite : ToDoList (À faire / Fait) ou Routines. Non persisté :
+    /// l'application redémarre toujours sur la ToDoList.</summary>
+    public bool EstVueRoutines
+    {
+        get => _estVueRoutines;
+        private set
+        {
+            if (SetProperty(ref _estVueRoutines, value))
+            {
+                OnPropertyChanged(nameof(TitreVue));
+                OnPropertyChanged(nameof(TexteBascule));
+                OnPropertyChanged(nameof(TexteAideAjout));
+            }
+        }
+    }
+
+    public string TitreVue => EstVueRoutines ? "Routines" : "À faire";
+    public string TexteBascule => EstVueRoutines ? "Afficher À faire" : "Afficher Routines";
+    public string TexteAideAjout => EstVueRoutines ? "Ajouter une routine" : "Ajouter une tâche";
 
     public bool PeutAnnuler => _undo.PeutAnnuler;
     public bool PeutRetablir => _undo.PeutRetablir;
@@ -112,7 +152,7 @@ public class MainViewModel : ObservableObject
 
     private void Sauvegarder()
     {
-        _persistence.Sauvegarder(new PersistedStore { Version = 1, Taches = _repo.Taches.ToList() });
+        _persistence.Sauvegarder(new PersistedStore { Version = 1, Taches = _repo.Taches.ToList(), Routines = _routines.Routines.ToList() });
         EstEnregistre = true;
     }
 
@@ -172,6 +212,64 @@ public class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>Ouvre la fenêtre de saisie ; la routine n'est créée que si elle est validée.</summary>
+    internal void NouvelleRoutine()
+    {
+        var fenetre = new RoutineWindow(null) { Owner = Application.Current.MainWindow };
+        if (fenetre.ShowDialog() != true)
+        {
+            return;
+        }
+
+        var instantane = _routines.Ajouter(fenetre.Resultat).Clone();
+        EnregistrerAnnulation(
+            undo: () => _routines.Supprimer(instantane.Id),
+            redo: () => _routines.Reinserer(instantane));
+    }
+
+    internal void ModifierRoutine(Guid id)
+    {
+        var avant = _routines.Routines.First(r => r.Id == id).Clone();
+        var fenetre = new RoutineWindow(avant.Clone()) { Owner = Application.Current.MainWindow };
+        if (fenetre.ShowDialog() != true || fenetre.Resultat.ContenuEgal(avant))
+        {
+            return;
+        }
+
+        var apres = fenetre.Resultat.Clone();
+        _routines.Modifier(apres);
+        EnregistrerAnnulation(
+            undo: () => _routines.Modifier(avant),
+            redo: () => _routines.Modifier(apres));
+    }
+
+    internal void SupprimerRoutine(Guid id)
+    {
+        var reponse = MessageBox.Show(
+            "Supprimer cette routine ?",
+            "Supprimer",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+
+        if (reponse != MessageBoxResult.Yes)
+        {
+            return;
+        }
+
+        var instantane = _routines.Routines.First(r => r.Id == id).Clone();
+        _routines.Supprimer(id);
+        EnregistrerAnnulation(
+            undo: () => _routines.Reinserer(instantane),
+            redo: () => _routines.Supprimer(id));
+    }
+
+    private void EnregistrerAnnulation(Action undo, Action redo)
+    {
+        _undo.Enregistrer(new UndoableAction { Undo = undo, Redo = redo });
+        OnPropertyChanged(nameof(PeutAnnuler));
+        OnPropertyChanged(nameof(PeutRetablir));
+    }
+
     internal void Reclassifier(Guid id, Quadrant? quadrant)
     {
         var anciens = _repo.DefinirQuadrant(id, quadrant);
@@ -225,6 +323,7 @@ public class MainViewModel : ObservableObject
         TachesAFaire.ReplaceAvec(ConstruireSection(Statut.AFaire));
         TachesFaites.ReplaceAvec(ConstruireSection(Statut.Fait));
         TachesArchivees.ReplaceAvec(ConstruireArchive());
+        Routines.ReplaceAvec(_routines.Routines.OrderBy(r => r.Ordre).Select(r => new RoutineViewModel(r, this)));
 
         CelluleUrgentImportant.Items.ReplaceAvec(ConstruireCellule(Quadrant.UrgentImportant));
         CelluleNonUrgentImportant.Items.ReplaceAvec(ConstruireCellule(Quadrant.NonUrgentImportant));

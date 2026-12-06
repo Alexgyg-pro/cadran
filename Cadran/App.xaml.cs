@@ -29,8 +29,11 @@ public partial class App : Application
         var store = persistence.Charger();
         repo.ChargerDepuis(store.Taches);
 
+        var routines = new RoutineRepository();
+        routines.ChargerDepuis(store.Routines);
+
         var undo = new UndoManager();
-        _mainViewModel = new MainViewModel(repo, undo, persistence);
+        _mainViewModel = new MainViewModel(repo, routines, undo, persistence);
 
         var mainWindow = new MainWindow { DataContext = _mainViewModel };
         mainWindow.Show();

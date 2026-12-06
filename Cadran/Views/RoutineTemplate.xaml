@@ -1,0 +1,34 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:Cadran.ViewModels"
+                    xmlns:behaviors="clr-namespace:Cadran.Behaviors">
+
+    <DataTemplate DataType="{x:Type vm:RoutineViewModel}">
+        <Border Padding="4,3" Margin="0,0,0,4" Background="Transparent" Cursor="Hand"
+                behaviors:AideSurvolBehavior.Texte="Double-clic : modifier  ·  Clic droit : menu">
+            <Border.InputBindings>
+                <MouseBinding Gesture="LeftDoubleClick" Command="{Binding ModifierCommand}"/>
+            </Border.InputBindings>
+            <Border.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="Annuler" Command="{Binding AnnulerCommand}" IsEnabled="{Binding PeutAnnuler}" InputGestureText="Ctrl+Z"/>
+                    <MenuItem Header="Rétablir" Command="{Binding RetablirCommand}" IsEnabled="{Binding PeutRetablir}" InputGestureText="Ctrl+Y"/>
+                    <Separator/>
+                    <MenuItem Header="Modifier…" Command="{Binding ModifierCommand}"/>
+                    <MenuItem Header="Supprimer…" Command="{Binding SupprimerCommand}"/>
+                </ContextMenu>
+            </Border.ContextMenu>
+
+            <StackPanel>
+                <TextBlock Text="{Binding Titre}" FontFamily="{DynamicResource PoliceEtiquette}" FontSize="16"
+                           TextWrapping="Wrap"/>
+                <TextBlock FontSize="11" Foreground="Gray">
+                    <Run Text="{Binding Periodicite, Mode=OneWay}"/>
+                    <Run Text="  ·  "/>
+                    <Run Text="{Binding ImportanceEtQualite, Mode=OneWay}"/>
+                </TextBlock>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+</ResourceDictionary>

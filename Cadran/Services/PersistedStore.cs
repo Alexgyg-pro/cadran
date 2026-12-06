@@ -10,4 +10,7 @@ public class PersistedStore
 {
     public int Version { get; set; } = 1;
     public List<TaskNode> Taches { get; set; } = new();
+
+    /// <summary>Absent des fichiers écrits avant US-014 : reste alors une liste vide.</summary>
+    public List<Routine> Routines { get; set; } = new();
 }

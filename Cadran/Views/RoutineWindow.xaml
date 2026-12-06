@@ -1,0 +1,40 @@
+<Window x:Class="Cadran.Views.RoutineWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Routine" Width="440" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <StackPanel Margin="16">
+        <TextBlock Text="Titre" Margin="0,0,0,2"/>
+        <TextBox x:Name="TitreBox" TextChanged="Saisie_Changed"/>
+
+        <TextBlock Text="Périodicité" Margin="0,12,0,2"/>
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="Tous les" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <TextBox x:Name="IntervalleBox" Width="44" TextAlignment="Right" MaxLength="3"
+                     TextChanged="Saisie_Changed" PreviewTextInput="Intervalle_PreviewTextInput"/>
+            <ComboBox x:Name="UniteCombo" Width="120" Margin="6,0,0,0" DisplayMemberPath="Libelle"
+                      SelectionChanged="UniteCombo_SelectionChanged"/>
+        </StackPanel>
+
+        <StackPanel x:Name="AncragePanel">
+            <TextBlock Text="Point d'ancrage" Margin="0,12,0,2"/>
+            <StackPanel Orientation="Horizontal">
+                <ComboBox x:Name="AncrageTypeCombo" Width="150" Margin="0,0,6,0" DisplayMemberPath="Libelle"
+                          SelectionChanged="AncrageTypeCombo_SelectionChanged"/>
+                <ComboBox x:Name="AncrageValeurCombo" Width="150" DisplayMemberPath="Libelle"/>
+            </StackPanel>
+        </StackPanel>
+
+        <TextBlock Text="Importance" Margin="0,12,0,2"/>
+        <ComboBox x:Name="ImportanceCombo" DisplayMemberPath="Libelle"/>
+
+        <TextBlock Text="Qualité de la routine" Margin="0,12,0,2"/>
+        <ComboBox x:Name="QualiteCombo" DisplayMemberPath="Libelle"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button x:Name="OkBouton" Content="OK" Width="80" Padding="0,3" IsDefault="True"
+                    Margin="0,0,8,0" Click="Ok_Click"/>
+            <Button Content="Annuler" Width="80" Padding="0,3" IsCancel="True"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

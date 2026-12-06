@@ -6,6 +6,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Views/TaskNodeTemplate.xaml"/>
+                <ResourceDictionary Source="Views/RoutineTemplate.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
             <!-- Curseur main par défaut sur tout bouton : signale un élément cliquable
