@@ -3,12 +3,70 @@
 Backlog de user stories pour les évolutions post-V1. Chaque entrée : statut,
 priorité, description, critères d'acceptation.
 
-Deux sections : **À faire** (à prioriser) et **Terminé** (les US les plus
-récemment achevées en premier).
+Trois sections : **À faire** (à prioriser), **Terminé** (les US les plus
+récemment achevées en premier) et **Annulé** (les US abandonnées).
 
 ---
 
 ## À faire
+
+### US-014 — Vue "Routines" en alternative à la ToDoList
+
+**Priorité :** à définir
+
+En tant qu'utilisateur, je veux disposer d'une vue "Routines", alternative
+à la ToDoList, pour enregistrer mes routines (activités récurrentes) à
+part de mes tâches ponctuelles.
+
+**Principes retenus (clarifiés avec le PO) :**
+- Pas d'onglets ni de bouton dédié (sobriété, CLAUDE.md) : la colonne de
+  gauche affiche soit la ToDoList ("À faire"), soit les Routines, et on
+  bascule de l'une à l'autre depuis le titre de la colonne.
+- Les échelles d'importance et de qualité des routines sont propres aux
+  routines, distinctes de la matrice d'Eisenhower des tâches.
+
+**Critères d'acceptation :**
+
+*Bascule*
+- Le titre de la colonne ("À faire") est cliquable ; au survol, il se
+  transforme en "Afficher Routines" (et inversement depuis la vue
+  Routines, vers "Afficher À faire"). Curseur main au survol.
+- Un clic droit sur le titre ou la zone de la colonne propose une entrée
+  de menu pour passer à l'autre vue.
+- Aucun bouton ni onglet permanent n'est ajouté.
+- Les raccourcis clavier (type Tab + combinaison) sont écartés pour
+  l'instant, jugés peu intuitifs ; à reconsidérer avec US-012.
+
+*Création*
+- En vue Routines, le bouton "+" crée une routine (au lieu d'une tâche) ;
+  en vue À faire, il garde son comportement actuel.
+- Le "+" ouvre une fenêtre modale où l'on saisit : titre, périodicité,
+  importance, qualité.
+
+*Périodicité*
+- Une fréquence : tous les N jours, semaines ou mois.
+- Un point d'ancrage selon la fréquence (par exemple : le lundi ; la
+  première semaine du mois ; le 5 du mois).
+
+*Importance et qualité*
+- Échelle d'importance propre aux routines (distincte de
+  urgent/important).
+- Qualité de la routine, sur une échelle fermée (par exemple : nouvelle,
+  en cours d'installation, bien installée) — valeurs exactes à valider
+  avec le PO avant développement.
+
+*Persistance et comportement*
+- Les routines sont sauvegardées dans le JSON, avec l'enregistrement
+  automatique et la barre d'état existants.
+- Une routine peut être modifiée et supprimée (menu contextuel, avec
+  confirmation pour la suppression).
+- Annuler/Rétablir s'appliquent à la création, modification et
+  suppression d'une routine.
+
+**Hors périmètre (à cadrer plus tard) :** génération automatique de
+tâches à partir des routines, suivi des occurrences réalisées/manquées,
+rappels. Cette US ne couvre que l'enregistrement et l'affichage.
+
 
 ### US-012 — Raccourcis clavier étendus
 
@@ -307,3 +365,7 @@ imposants dans la barre d'outils.
   débouncée.
 - Boutons "Annuler"/"Rétablir" retirés de la barre d'outils ; disponibles
   dans le menu contextuel de chaque tâche. Ctrl+Z/Ctrl+Y restent actifs.
+
+---
+
+## Annulé
