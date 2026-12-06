@@ -10,9 +10,31 @@ récemment achevées en premier) et **Annulé** (les US abandonnées).
 
 ## À faire
 
-### US-014 — Vue "Routines" en alternative à la ToDoList
+### US-012 — Raccourcis clavier étendus
 
 **Priorité :** à définir
+
+En tant qu'utilisateur, je veux pouvoir piloter largement l'application
+au clavier, au-delà de Ctrl+Z/Ctrl+Y (seuls raccourcis actuels), pour un
+usage plus rapide sans dépendre de la souris.
+
+**Chantier à cadrer avant de développer :** l'application n'a aujourd'hui
+aucune notion de "tâche sélectionnée" (tout passe par clic direct sur
+une ligne précise) — un usage massif de raccourcis clavier suppose
+probablement d'introduire cette notion (navigation Haut/Bas, sélection
+visible) avant même de câbler les actions. À définir avec le PO :
+quelles actions au clavier (nouvelle tâche, renommer, marquer fait,
+archiver, supprimer, naviguer entre tâches, entre quadrants…), quelles
+touches, et si une sélection persistante est acceptable dans l'esprit
+sobre de l'application (CLAUDE.md).
+
+---
+
+## Terminé
+
+### US-014 — Vue "Routines" en alternative à la ToDoList
+
+**Statut :** Fait (2026-12-06)
 
 En tant qu'utilisateur, je veux disposer d'une vue "Routines", alternative
 à la ToDoList, pour enregistrer mes routines (activités récurrentes) à
@@ -20,7 +42,7 @@ part de mes tâches ponctuelles.
 
 **Principes retenus (clarifiés avec le PO) :**
 - Pas d'onglets ni de bouton dédié (sobriété, CLAUDE.md) : la colonne de
-  gauche affiche soit la ToDoList ("À faire"), soit les Routines, et on
+  droite affiche soit la ToDoList ("À faire"), soit les Routines, et on
   bascule de l'une à l'autre depuis le titre de la colonne.
 - Les échelles d'importance et de qualité des routines sont propres aux
   routines, distinctes de la matrice d'Eisenhower des tâches.
@@ -62,28 +84,21 @@ part de mes tâches ponctuelles.
 - Annuler/Rétablir s'appliquent à la création, modification et
   suppression d'une routine.
 
-
-### US-012 — Raccourcis clavier étendus
-
-**Priorité :** à définir
-
-En tant qu'utilisateur, je veux pouvoir piloter largement l'application
-au clavier, au-delà de Ctrl+Z/Ctrl+Y (seuls raccourcis actuels), pour un
-usage plus rapide sans dépendre de la souris.
-
-**Chantier à cadrer avant de développer :** l'application n'a aujourd'hui
-aucune notion de "tâche sélectionnée" (tout passe par clic direct sur
-une ligne précise) — un usage massif de raccourcis clavier suppose
-probablement d'introduire cette notion (navigation Haut/Bas, sélection
-visible) avant même de câbler les actions. À définir avec le PO :
-quelles actions au clavier (nouvelle tâche, renommer, marquer fait,
-archiver, supprimer, naviguer entre tâches, entre quadrants…), quelles
-touches, et si une sélection persistante est acceptable dans l'esprit
-sobre de l'application (CLAUDE.md).
+**Livré :**
+- Vue Routines en alternative à la ToDoList, bascule par clic sur le titre
+  de la colonne (fondu au survol) ou par le menu contextuel ; le "+" crée
+  une routine dans cette vue.
+- Fenêtre de saisie : titre, périodicité (jours/semaines/mois + ancrage),
+  importance, qualité, commentaire markdown.
+- Modification (double-clic ou menu), suppression avec confirmation,
+  annulation/rétablissement de la création, modification et suppression
+  (hors commentaire, comme pour les tâches).
+- Commentaire : point gris + grosse infobulle, comme pour une tâche.
+- Persistance dans le JSON (`Routines`), compatible avec les anciens fichiers.
+- Le bouton "Archive" est retiré : "Ouvrir l'archive (n)…" est désormais
+  dans le menu contextuel (tâches et fond de colonne).
 
 ---
-
-## Terminé
 
 ### US-013 — Grosse infobulle au survol du point de commentaire
 
