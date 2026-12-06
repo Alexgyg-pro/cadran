@@ -9,9 +9,4 @@ public partial class ToDoListView : UserControl
     {
         InitializeComponent();
     }
-
-    private void BoutonArchive_Click(object sender, RoutedEventArgs e)
-    {
-        new ArchiveWindow { DataContext = DataContext, Owner = Window.GetWindow(this) }.Show();
-    }
 }

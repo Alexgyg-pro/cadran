@@ -46,6 +46,8 @@
                 <MenuItem Header="Repasser à faire" Command="{Binding MarquerAFaireCommand}"/>
                 <MenuItem Header="Archiver" Command="{Binding ArchiverCommand}" IsEnabled="{Binding PeutArchiver}"/>
                 <MenuItem Header="Supprimer…" Command="{Binding SupprimerCommand}" IsEnabled="{Binding PeutSupprimer}"/>
+                <Separator/>
+                <MenuItem Header="{Binding TexteMenuArchive}" Command="{Binding OuvrirArchiveCommand}"/>
             </ContextMenu>
         </DataTemplate.Resources>
 

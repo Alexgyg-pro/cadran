@@ -3,23 +3,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:behaviors="clr-namespace:Cadran.Behaviors">
     <UserControl.Resources>
-        <!-- Titre de la colonne : sert aussi de bascule À faire ↔ Routines. Au survol, il
-             annonce l'action ("Afficher Routines") ; le texte est posé par le style (et
-             non en local) pour que le déclencheur de survol puisse le remplacer. -->
-        <Style x:Key="TitreBascule" TargetType="TextBlock">
-            <Setter Property="Text" Value="{Binding TitreVue}"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Margin" Value="0,2,0,4"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Text" Value="{Binding TexteBascule}"/>
-                    <Setter Property="Foreground" Value="#5B6B7A"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
+        <!-- Titre de la colonne : sert aussi de bascule À faire ↔ Routines. Deux textes
+             superposés (le titre et l'action, ex. "Afficher Routines") dont l'opacité
+             s'échange en fondu au survol. -->
+        <Duration x:Key="DureeFondu">0:0:0.18</Duration>
     </UserControl.Resources>
 
     <Border BorderBrush="#CCCCCC" BorderThickness="1" Margin="4" Padding="8" Background="#FAFAFA"
@@ -27,6 +14,17 @@
         <Border.ContextMenu>
             <ContextMenu>
                 <MenuItem Header="{Binding TexteBascule}" Command="{Binding BasculerVueCommand}"/>
+                <MenuItem Header="{Binding TexteMenuArchive}" Command="{Binding OuvrirArchiveCommand}">
+                    <MenuItem.Style>
+                        <Style TargetType="MenuItem">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding EstVueRoutines}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </MenuItem.Style>
+                </MenuItem>
             </ContextMenu>
         </Border.ContextMenu>
 
@@ -34,19 +32,40 @@
             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8" HorizontalAlignment="Right">
                 <Button Content="+" Command="{Binding AjouterCommand}" Padding="10,2" FontSize="18" FontWeight="Bold"
                         Margin="0,0,6,0" behaviors:AideSurvolBehavior.Texte="{Binding TexteAideAjout}"/>
-                <Button Content="{Binding TexteBoutonArchive}" Click="BoutonArchive_Click" Padding="6,3"
-                        behaviors:AideSurvolBehavior.Texte="Accéder aux archives">
-                    <Button.Style>
-                        <Style TargetType="Button">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding EstVueRoutines}" Value="True">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
             </StackPanel>
+
+            <Grid DockPanel.Dock="Top" HorizontalAlignment="Left" Margin="0,2,0,4"
+                  Background="Transparent" Cursor="Hand"
+                  behaviors:AideSurvolBehavior.Texte="Clic : basculer entre À faire et Routines">
+                <Grid.InputBindings>
+                    <MouseBinding Gesture="LeftClick" Command="{Binding BasculerVueCommand}"/>
+                </Grid.InputBindings>
+                <Grid.Triggers>
+                    <EventTrigger RoutedEvent="MouseEnter">
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="TexteTitre" Storyboard.TargetProperty="Opacity"
+                                                 To="0" Duration="{StaticResource DureeFondu}"/>
+                                <DoubleAnimation Storyboard.TargetName="TexteAction" Storyboard.TargetProperty="Opacity"
+                                                 To="1" Duration="{StaticResource DureeFondu}"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </EventTrigger>
+                    <EventTrigger RoutedEvent="MouseLeave">
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="TexteTitre" Storyboard.TargetProperty="Opacity"
+                                                 To="1" Duration="{StaticResource DureeFondu}"/>
+                                <DoubleAnimation Storyboard.TargetName="TexteAction" Storyboard.TargetProperty="Opacity"
+                                                 To="0" Duration="{StaticResource DureeFondu}"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </EventTrigger>
+                </Grid.Triggers>
+                <TextBlock x:Name="TexteTitre" Text="{Binding TitreVue}" FontWeight="Bold" FontSize="14"/>
+                <TextBlock x:Name="TexteAction" Text="{Binding TexteBascule}" FontWeight="Bold" FontSize="14"
+                           Foreground="#5B6B7A" Opacity="0" IsHitTestVisible="False"/>
+            </Grid>
 
             <!-- Vue Routines -->
             <Grid>
@@ -60,18 +79,7 @@
                         </Style.Triggers>
                     </Style>
                 </Grid.Style>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-
-                <TextBlock Grid.Row="0" Style="{StaticResource TitreBascule}" HorizontalAlignment="Left"
-                           behaviors:AideSurvolBehavior.Texte="Clic : basculer entre À faire et Routines">
-                    <TextBlock.InputBindings>
-                        <MouseBinding Gesture="LeftClick" Command="{Binding BasculerVueCommand}"/>
-                    </TextBlock.InputBindings>
-                </TextBlock>
-                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <ItemsControl ItemsSource="{Binding Routines}"/>
                 </ScrollViewer>
             </Grid>
@@ -88,24 +96,17 @@
                     </Style>
                 </Grid.Style>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <TextBlock Grid.Row="0" Style="{StaticResource TitreBascule}" HorizontalAlignment="Left"
-                           behaviors:AideSurvolBehavior.Texte="Clic : basculer entre À faire et Routines">
-                    <TextBlock.InputBindings>
-                        <MouseBinding Gesture="LeftClick" Command="{Binding BasculerVueCommand}"/>
-                    </TextBlock.InputBindings>
-                </TextBlock>
-                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
                     <ItemsControl ItemsSource="{Binding TachesAFaire}"/>
                 </ScrollViewer>
 
-                <TextBlock Grid.Row="2" Text="Fait" FontWeight="Bold" FontSize="14" Margin="0,10,0,4"/>
-                <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
+                <TextBlock Grid.Row="1" Text="Fait" FontWeight="Bold" FontSize="14" Margin="0,10,0,4"/>
+                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
                     <ItemsControl ItemsSource="{Binding TachesFaites}"/>
                 </ScrollViewer>
             </Grid>

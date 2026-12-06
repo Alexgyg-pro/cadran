@@ -41,6 +41,7 @@ public class TaskNodeViewModel : ObservableObject
         NouvelleSousTacheCommand = new RelayCommand(() => _proprietaire.NouvelleSousTache(Id));
         ArchiverCommand = new RelayCommand(() => _proprietaire.Archiver(Id));
         SupprimerCommand = new RelayCommand(() => _proprietaire.Supprimer(Id));
+        OuvrirArchiveCommand = _proprietaire.OuvrirArchiveCommand;
         AnnulerCommand = new RelayCommand(_proprietaire.Annuler);
         RetablirCommand = new RelayCommand(_proprietaire.Retablir);
         CommentaireCommand = new RelayCommand(() => OuvrirCommentaire(forcerEdition: false), () => !EstLectureSeule);
@@ -153,6 +154,8 @@ public class TaskNodeViewModel : ObservableObject
     public ICommand NouvelleSousTacheCommand { get; }
     public ICommand ArchiverCommand { get; }
     public ICommand SupprimerCommand { get; }
+    public ICommand OuvrirArchiveCommand { get; }
+    public string TexteMenuArchive => _proprietaire.TexteMenuArchive;
     public ICommand AnnulerCommand { get; }
     public ICommand RetablirCommand { get; }
     public ICommand CommentaireCommand { get; }

@@ -65,6 +65,8 @@ public class MainViewModel : ObservableObject
             }
         });
         BasculerVueCommand = new RelayCommand(() => EstVueRoutines = !EstVueRoutines);
+        OuvrirArchiveCommand = new RelayCommand(() =>
+            new ArchiveWindow { DataContext = this, Owner = Application.Current.MainWindow }.Show());
         ViderArchiveCommand = new RelayCommand(ViderArchive);
         AnnulerCommand = new RelayCommand(Annuler);
         RetablirCommand = new RelayCommand(Retablir);
@@ -86,6 +88,7 @@ public class MainViewModel : ObservableObject
 
     public ICommand AjouterCommand { get; }
     public ICommand BasculerVueCommand { get; }
+    public ICommand OuvrirArchiveCommand { get; }
     public ICommand ViderArchiveCommand { get; }
     public ICommand AnnulerCommand { get; }
     public ICommand RetablirCommand { get; }
@@ -116,8 +119,8 @@ public class MainViewModel : ObservableObject
     public bool PeutRetablir => _undo.PeutRetablir;
     public bool ArchiveEstVide => TachesArchivees.Count == 0;
 
-    public string TexteBoutonArchive =>
-        TachesArchivees.Count > 0 ? $"Archive ({TachesArchivees.Count})" : "Archive";
+    public string TexteMenuArchive =>
+        TachesArchivees.Count > 0 ? $"Ouvrir l'archive ({TachesArchivees.Count})…" : "Ouvrir l'archive…";
 
     public bool EstEnregistre
     {
@@ -333,7 +336,7 @@ public class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(PeutAnnuler));
         OnPropertyChanged(nameof(PeutRetablir));
         OnPropertyChanged(nameof(ArchiveEstVide));
-        OnPropertyChanged(nameof(TexteBoutonArchive));
+        OnPropertyChanged(nameof(TexteMenuArchive));
     }
 
     /// <summary>
