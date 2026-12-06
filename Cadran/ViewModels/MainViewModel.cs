@@ -234,12 +234,25 @@ public class MainViewModel : ObservableObject
     {
         var avant = _routines.Routines.First(r => r.Id == id).Clone();
         var fenetre = new RoutineWindow(avant.Clone()) { Owner = Application.Current.MainWindow };
-        if (fenetre.ShowDialog() != true || fenetre.Resultat.ContenuEgal(avant))
+        if (fenetre.ShowDialog() != true)
         {
             return;
         }
 
         var apres = fenetre.Resultat.Clone();
+
+        // Le commentaire n'est pas dans l'historique d'annulation (comme pour les tâches) :
+        // il s'applique à part, pour qu'annuler une modification ne l'écrase jamais.
+        if (apres.Commentaire != avant.Commentaire)
+        {
+            _routines.DefinirCommentaire(id, apres.Commentaire);
+        }
+
+        if (apres.ContenuEgal(avant))
+        {
+            return;
+        }
+
         _routines.Modifier(apres);
         EnregistrerAnnulation(
             undo: () => _routines.Modifier(avant),

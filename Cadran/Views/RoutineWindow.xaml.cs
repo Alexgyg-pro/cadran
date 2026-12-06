@@ -36,6 +36,7 @@ public partial class RoutineWindow : Window
             .Select(q => new Choix(RoutineLibelles.Qualite(q), (int)q)).ToList();
 
         TitreBox.Text = _routine.Titre;
+        CommentaireBox.Text = _routine.Commentaire ?? string.Empty;
         IntervalleBox.Text = _routine.Intervalle.ToString();
         Selectionner(UniteCombo, (int)_routine.Unite);
         Selectionner(ImportanceCombo, (int)_routine.Importance);
@@ -186,6 +187,7 @@ public partial class RoutineWindow : Window
         resultat.Titre = TitreBox.Text.Trim();
         resultat.Intervalle = intervalle;
         resultat.Unite = Unite;
+        resultat.Commentaire = string.IsNullOrWhiteSpace(CommentaireBox.Text) ? null : CommentaireBox.Text;
         resultat.Importance = (ImportanceRoutine)Valeur(ImportanceCombo);
         resultat.Qualite = (QualiteRoutine)Valeur(QualiteCombo);
 
