@@ -13,8 +13,10 @@ public interface IRoutineRepository
     /// <summary>Ajoute la routine en fin de liste (son Ordre est attribué ici).</summary>
     Routine Ajouter(Routine routine);
 
-    /// <summary>Remplace le contenu éditable de la routine de même Id (l'Ordre est conservé).</summary>
+    /// <summary>Remplace le contenu éditable de la routine de même Id (l'Ordre et le commentaire sont conservés).</summary>
     void Modifier(Routine donnees);
+
+    void DefinirCommentaire(Guid id, string? commentaire);
 
     void Supprimer(Guid id);
 

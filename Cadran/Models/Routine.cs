@@ -17,6 +17,11 @@ public class Routine
     public ImportanceRoutine Importance { get; set; } = ImportanceRoutine.Recommande;
     public QualiteRoutine Qualite { get; set; } = QualiteRoutine.Nouvelle;
 
+    /// <summary>Note markdown libre, comme pour une tâche. Hors de ContenuEgal et de
+    /// Modifier : elle s'édite à part (DefinirCommentaire), donc annuler une modification
+    /// de la routine n'écrase jamais un commentaire saisi depuis.</summary>
+    public string? Commentaire { get; set; }
+
     /// <summary>Ordre d'affichage (ordre de création par défaut).</summary>
     public double Ordre { get; set; }
 

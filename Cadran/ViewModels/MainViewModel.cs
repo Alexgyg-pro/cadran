@@ -246,6 +246,9 @@ public class MainViewModel : ObservableObject
             redo: () => _routines.Modifier(apres));
     }
 
+    internal void DefinirCommentaireRoutine(Guid id, string? commentaire) =>
+        _routines.DefinirCommentaire(id, commentaire);
+
     internal void SupprimerRoutine(Guid id)
     {
         var reponse = MessageBox.Show(

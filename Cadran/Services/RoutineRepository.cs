@@ -45,6 +45,12 @@ public class RoutineRepository : IRoutineRepository
         Changed?.Invoke();
     }
 
+    public void DefinirCommentaire(Guid id, string? commentaire)
+    {
+        TrouverOuThrow(id).Commentaire = commentaire;
+        Changed?.Invoke();
+    }
+
     public void Supprimer(Guid id)
     {
         _routines.Remove(TrouverOuThrow(id));

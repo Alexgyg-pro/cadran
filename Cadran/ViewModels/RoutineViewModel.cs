@@ -1,6 +1,10 @@
+using System.Windows;
+using System.Windows.Documents;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
+using Cadran.Markdown;
 using Cadran.Models;
+using Cadran.Views;
 
 namespace Cadran.ViewModels;
 
@@ -16,6 +20,8 @@ public class RoutineViewModel
 
         ModifierCommand = new RelayCommand(() => _proprietaire.ModifierRoutine(Id));
         SupprimerCommand = new RelayCommand(() => _proprietaire.SupprimerRoutine(Id));
+        CommentaireCommand = new RelayCommand(() => OuvrirCommentaire(forcerEdition: false));
+        EditerCommentaireCommand = new RelayCommand(() => OuvrirCommentaire(forcerEdition: true));
         AnnulerCommand = new RelayCommand(_proprietaire.Annuler);
         RetablirCommand = new RelayCommand(_proprietaire.Retablir);
     }
@@ -33,8 +39,28 @@ public class RoutineViewModel
     public bool PeutAnnuler => _proprietaire.PeutAnnuler;
     public bool PeutRetablir => _proprietaire.PeutRetablir;
 
+    public bool ADuCommentaire => !string.IsNullOrWhiteSpace(Modele.Commentaire);
+
+    /// <summary>Rendu markdown du commentaire, pour l'infobulle du point de commentaire.</summary>
+    public FlowDocument DocumentCommentaire => MarkdownRenderer.Convertir(Modele.Commentaire);
+
+    public ICommand CommentaireCommand { get; }
+    public ICommand EditerCommentaireCommand { get; }
     public ICommand ModifierCommand { get; }
     public ICommand SupprimerCommand { get; }
     public ICommand AnnulerCommand { get; }
     public ICommand RetablirCommand { get; }
+
+    private void OuvrirCommentaire(bool forcerEdition)
+    {
+        var demarrerEnEdition = forcerEdition || string.IsNullOrWhiteSpace(Modele.Commentaire);
+        new CommentaireWindow(
+            Titre,
+            Modele.Commentaire,
+            demarrerEnEdition,
+            valeur => _proprietaire.DefinirCommentaireRoutine(Id, valeur))
+        {
+            Owner = Application.Current.MainWindow
+        }.Show();
+    }
 }

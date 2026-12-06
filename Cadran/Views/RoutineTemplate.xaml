@@ -15,13 +15,50 @@
                     <MenuItem Header="Rétablir" Command="{Binding RetablirCommand}" IsEnabled="{Binding PeutRetablir}" InputGestureText="Ctrl+Y"/>
                     <Separator/>
                     <MenuItem Header="Modifier…" Command="{Binding ModifierCommand}"/>
+                    <MenuItem Header="Commentaire…" Command="{Binding EditerCommentaireCommand}"/>
                     <MenuItem Header="Supprimer…" Command="{Binding SupprimerCommand}"/>
                 </ContextMenu>
             </Border.ContextMenu>
 
             <StackPanel>
-                <TextBlock Text="{Binding Titre}" FontFamily="{DynamicResource PoliceEtiquette}" FontSize="16"
-                           TextWrapping="Wrap"/>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding Titre}" FontFamily="{DynamicResource PoliceEtiquette}" FontSize="16"
+                               TextWrapping="Wrap" VerticalAlignment="Center"/>
+
+                    <!-- Même point de commentaire que sur une tâche : visible seulement s'il y a
+                         un commentaire, grosse infobulle au survol, clic pour l'ouvrir. -->
+                    <Button Width="8" Height="8" Padding="0" BorderThickness="0" Background="Transparent"
+                            Margin="6,0,0,0" VerticalAlignment="Center" Cursor="Hand"
+                            Command="{Binding CommentaireCommand}"
+                            ToolTipService.ShowDuration="60000" ToolTipService.InitialShowDelay="400">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Ellipse Fill="#5B6B7A"/>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <Button.ToolTip>
+                            <ToolTip MaxWidth="420" Padding="10">
+                                <StackPanel MaxHeight="400">
+                                    <FlowDocumentScrollViewer Document="{Binding DocumentCommentaire}"
+                                                               VerticalScrollBarVisibility="Disabled"
+                                                               HorizontalScrollBarVisibility="Disabled"/>
+                                    <Separator Margin="0,6,0,4"/>
+                                    <TextBlock Text="Clic : voir/éditer en entier" FontSize="10" Foreground="Gray"/>
+                                </StackPanel>
+                            </ToolTip>
+                        </Button.ToolTip>
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ADuCommentaire}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </StackPanel>
                 <TextBlock FontSize="11" Foreground="Gray">
                     <Run Text="{Binding Periodicite, Mode=OneWay}"/>
                     <Run Text="  ·  "/>

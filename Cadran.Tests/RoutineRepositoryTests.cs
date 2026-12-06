@@ -160,3 +160,36 @@ public class RoutineLibellesTests
             Enum.GetValues<QualiteRoutine>().Select(RoutineLibelles.Qualite));
     }
 }
+
+public class RoutineCommentaireTests
+{
+    [Fact]
+    public void DefinirCommentaire_MetAJourEtDeclencheChanged()
+    {
+        var repo = new RoutineRepository();
+        var routine = repo.Ajouter(new Routine { Titre = "A" });
+        var compteur = 0;
+        repo.Changed += () => compteur++;
+
+        repo.DefinirCommentaire(routine.Id, "**Penser** à l'arrosage.");
+
+        Assert.Equal("**Penser** à l'arrosage.", repo.Routines.Single().Commentaire);
+        Assert.Equal(1, compteur);
+    }
+
+    [Fact]
+    public void Modifier_ConserveLeCommentaire()
+    {
+        var repo = new RoutineRepository();
+        var routine = repo.Ajouter(new Routine { Titre = "A" });
+        repo.DefinirCommentaire(routine.Id, "Note");
+
+        var donnees = routine.Clone();
+        donnees.Titre = "B";
+        donnees.Commentaire = null;   // ex. instantané pris avant la saisie du commentaire
+        repo.Modifier(donnees);
+
+        Assert.Equal("B", repo.Routines.Single().Titre);
+        Assert.Equal("Note", repo.Routines.Single().Commentaire);
+    }
+}
