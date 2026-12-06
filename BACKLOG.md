@@ -49,11 +49,10 @@ part de mes tâches ponctuelles.
   première semaine du mois ; le 5 du mois).
 
 *Importance et qualité*
-- Échelle d'importance propre aux routines (distincte de
-  urgent/important).
-- Qualité de la routine, sur une échelle fermée (par exemple : nouvelle,
-  en cours d'installation, bien installée) — valeurs exactes à valider
-  avec le PO avant développement.
+- Importance, sur une échelle fermée propre aux routines (distincte de
+  urgent/important) : facultatif, recommandé, important.
+- Qualité de la routine, sur une échelle fermée : nouvelle, récente,
+  installée, bien installée.
 
 *Persistance et comportement*
 - Les routines sont sauvegardées dans le JSON, avec l'enregistrement
@@ -62,10 +61,6 @@ part de mes tâches ponctuelles.
   confirmation pour la suppression).
 - Annuler/Rétablir s'appliquent à la création, modification et
   suppression d'une routine.
-
-**Hors périmètre (à cadrer plus tard) :** génération automatique de
-tâches à partir des routines, suivi des occurrences réalisées/manquées,
-rappels. Cette US ne couvre que l'enregistrement et l'affichage.
 
 
 ### US-012 — Raccourcis clavier étendus
