@@ -56,9 +56,8 @@ applications déjà passées en .NET 10.
   version .NET 10 (taille contrôlée : 140111524 octets, identique à
   l'exe publié).
 - [x] Livré sur `main` et poussé sur GitHub.
-- [ ] Redémarrage de l'application installée avec les données existantes :
-  non constaté explicitement par le PO (les données, dans
-  `%LOCALAPPDATA%\Cadran`, n'ont pas été touchées).
+- [x] L'application installée redémarre avec les données existantes
+  (constaté par le PO).
 
 **Point d'attention (poste de développement) :** la variable utilisateur
 `DOTNET_ROOT` pointait vers un dotnet local (`%LOCALAPPDATA%\Microsoft\dotnet`)
