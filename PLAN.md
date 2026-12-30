@@ -21,14 +21,14 @@ Persistance locale en JSON, aucune dépendance à une base de données ni à un 
 
 ## 2. Stack technique
 
-- **.NET 8**, **WPF** (`net8.0-windows`)
+- **.NET 10**, **WPF** (`net10.0-windows`)
 - **CommunityToolkit.Mvvm** (seule dépendance NuGet externe) : fournit `ObservableObject`, `[ObservableProperty]`, `RelayCommand` via générateurs de source — réduit le code répétitif du pattern MVVM sans ajouter de dépendance lourde (maintenu par Microsoft).
 - **System.Text.Json** pour la sérialisation (inclus dans le runtime, pas de dépendance supplémentaire).
 - Publication **self-contained + single-file** :
   ```xml
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>

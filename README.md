@@ -1,6 +1,6 @@
 # Cadran
 
-Application desktop Windows (WPF, .NET 8) implémentant la matrice
+Application desktop Windows (WPF, .NET 10) implémentant la matrice
 d'Eisenhower : priorisation des tâches en 4 quadrants (urgent/important),
 avec sous-tâches, échéances, commentaires markdown, et une ToDoList pour
 les tâches non classées. Voir [PLAN.md](PLAN.md) pour le cadrage complet
@@ -8,7 +8,7 @@ et [BACKLOG.md](BACKLOG.md) pour l'historique des évolutions.
 
 ## Prérequis (développement uniquement)
 
-- [SDK .NET 8](https://dotnet.microsoft.com/download/dotnet/8.0)
+- [SDK .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0)
 - Windows (l'application est en WPF, Windows uniquement)
 
 Vérifier que le SDK est installé :
@@ -41,7 +41,7 @@ dotnet publish Cadran/Cadran.csproj -c Release
 ```
 
 Produit un exécutable unique autonome dans
-`Cadran\bin\Release\net8.0-windows\win-x64\publish\Cadran.exe` — aucune
+`Cadran\bin\Release\net10.0-windows\win-x64\publish\Cadran.exe` — aucune
 installation de .NET requise sur la machine cible. Peut être copié
 directement dans `Program Files` (voir `AIPLAN.md`, non versionné, pour
 les commandes de copie utilisées jusqu'ici).
