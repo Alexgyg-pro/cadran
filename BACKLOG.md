@@ -32,6 +32,43 @@ sobre de l'application (CLAUDE.md).
 
 ## Terminé
 
+### US-015 — Migration du projet de .NET 8 vers .NET 10
+
+**Statut :** Fait (2026-12-30)
+
+En tant que développeur, je veux faire passer Cadran de .NET 8 à .NET 10,
+pour rester synchronisé avec l'évolution de Windows et avec mes autres
+applications déjà passées en .NET 10.
+
+**Critères d'acceptation (vérifiés le 2026-12-30) :**
+- [x] Les deux projets (`Cadran.csproj`, `Cadran.Tests.csproj`) ciblent
+  `net10.0-windows` ; plus aucune référence à .NET 8 / `net8.0` dans les
+  projets, le README et le PLAN.
+- [x] Aucune modification de code applicatif : la migration ne change ni
+  comportement ni interface.
+- [x] `dotnet build` en Release : 0 erreur, 0 avertissement.
+- [x] Les 45 tests passent sous .NET 10.
+- [x] `dotnet publish` produit toujours un `.exe` unique et autonome (aucun
+  .NET requis sur la machine cible) : 140 Mo, contre 162 Mo en .NET 8.
+- [x] L'application se lance et fonctionne depuis le dossier `bin` (testé
+  par le PO).
+- [x] L'`.exe` installé dans `C:\Program Files\Cadran` est remplacé par la
+  version .NET 10 (taille contrôlée : 140111524 octets, identique à
+  l'exe publié).
+- [x] Livré sur `main` et poussé sur GitHub.
+- [ ] Redémarrage de l'application installée avec les données existantes :
+  non constaté explicitement par le PO (les données, dans
+  `%LOCALAPPDATA%\Cadran`, n'ont pas été touchées).
+
+**Point d'attention (poste de développement) :** la variable utilisateur
+`DOTNET_ROOT` pointait vers un dotnet local (`%LOCALAPPDATA%\Microsoft\dotnet`)
+ne contenant que .NET 8. `dotnet build` fonctionnait, mais `dotnet test`
+échouait (« You must install or update .NET ») car l'hôte de test cherche
+le runtime dans ce dossier. Variable supprimée : .NET utilise désormais
+`C:\Program Files\dotnet` (SDK et runtime 10).
+
+---
+
 ### US-014 — Vue "Routines" en alternative à la ToDoList
 
 **Statut :** Fait (2026-12-06)
